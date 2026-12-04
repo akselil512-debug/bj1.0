@@ -110,3 +110,8 @@
 .r-wheel { overflow: hidden; }
 .main { overflow-x: clip; }
 .wheel-area { scroll-margin-top: 8px; }
+
+/* Card numbers and suits: dark green for spades and clubs, glowing red for hearts and diamonds */
+.card.black { color: oklch(0.3 0.1 155); }
+.card.red { color: oklch(0.56 0.25 27); text-shadow: 0 0 calc(var(--cw) * 0.07) oklch(0.68 0.25 27 / 0.65); }
+.card-corner { font-size: calc(var(--cw) * 0.3); }
