@@ -199,7 +199,17 @@ export function Table({ profile, onUpdate, onSave, onBalance, notify }: Props) {
 
       <section className={round ? 'felt' : 'felt idle'} aria-label="Pelipöytä">
         <div className="rack" aria-hidden="true" />
-        <div className="shoe" aria-hidden="true" />
+        <svg className="shoe" viewBox="0 0 64 48" aria-hidden="true">
+          <path className="side" d="M6 14 20 20V46L6 40Z" />
+          <path className="front" d="M20 20 58 14V40L20 46Z" />
+          <path className="top" d="M6 14 44 8 58 14 20 20Z" />
+          <path className="stack" d="M13.1 14.4L22.0 18.2M17.3 13.7L26.2 17.5M21.4 13.0L30.4 16.9M25.6 12.4L34.6 16.2M29.8 11.7L38.8 15.6M34.0 11.1L42.9 14.9M38.2 10.4L47.1 14.2M42.3 9.7L51.3 13.6" />
+          <path className="back" d="M26 23.5 52 19.4V36.6L26 40.7Z" />
+          <path className="lat" d="M30 22.9 46 37.5M38 21.6 52 34.4M26 28 38 38.8M30 40 46 20.4M26 36.6 38 21.6M40 38.4 52 23.6" />
+          <path className="notch" d="M34 44.6A5.2 5.2 0 0 1 44.4 43Z" />
+          <path className="gloss" d="M20 20 58 14V19L20 25Z" />
+          <path className="edge" d="M6 14 44 8 58 14 20 20ZM20 20V46M6 14V40L20 46 58 40V14" />
+        </svg>
         <div className="seat">
           <h2 className="seat-title">
             Jakaja

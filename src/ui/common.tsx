@@ -34,7 +34,6 @@ function curls(points: number[][], r = 3) {
 }
 const TUNIC = [[35, 51], [31.5, 55.5], [38.5, 55.5], [26, 44], [44, 44], [23.5, 50], [46.5, 50]];
 const BAND_DOTS = [[25.5, 39], [30, 43.2], [34.5, 47.4], [39, 51.6], [43.5, 55.8]];
-const HARLEQUIN = [[9, 52], [15, 48], [15, 56], [21, 52], [27, 48], [27, 56], [32, 52], [21, 44]];
 
 /**
  * Upper half of a picture card figure, drawn in a 70 x 57.5 box in the traditional
@@ -131,49 +130,79 @@ function CourtHalf({ rank }: { rank: number }) {
         <path className="yellow" d="M51.5 49.5 55.5 49V56.5L51 57.5Z" />
       </>
     );
+  return null;
+}
+
+/** Whole-body dancing jester for the jack, drawn in the full 70 x 115 panel. Original artwork, see ASSETS-LICENSES.md. */
+function DancingJester() {
   return (
     <>
-      <path className="black" d="M3 57.5 6 47Q12 39 35 37V57.5Z" />
-      <path className="red" d="M35 37Q58 39 64 47L67 57.5H35Z" />
-      {diamonds(HARLEQUIN, 'yellow thin')}
-      {diamonds(HARLEQUIN, 'yellow thin', true)}
-      <path className="goldline" d="M35 44V57.5" />
-      <path className="yellow thin" d="M35 46 36.6 48.6 35 51.2 33.4 48.6ZM35 52 36.6 54.6 35 57.2 33.4 54.6Z" />
-      <path className="white" d="M59 28.5 67.6 32 63.6 46 55 42.5Z" />
-      <path className="white" d="M54.5 29.5 63 30.5 61.8 45 53.2 44Z" />
-      <path className="red thin" d="M58.2 34 60.2 37.2 58 40.6 56 37.2Z" />
-      <path className="line thin" d="M55.6 31.2 56.6 31.3M60 43.2 61 43.3" />
-      <path className="yellow" d="M51.5 45.5 55.5 45V52.5L51 53.5Z" />
-      <path className="white" d="M55.5 45H63Q65.5 45 65.5 47.5V50Q65.5 52.5 63 52.5H55.5Z" />
-      <path className="line thin" d="M58 47H65.5M58 49H65.5M58 51H65" />
-      <path className="white" d="M10 38 15.5 30.5 21 38 25.7 30.5 30.3 38 35 30.5 39.7 38 44.3 30.5 49 38 54.5 30.5 60 38 54.5 45.5 49 39.5 44.3 45.5 39.7 39.5 35 45.5 30.3 39.5 25.7 45.5 21 39.5 15.5 45.5Z" />
-      <path className="black thin" d="M15.5 45.5 13.6 42.9H17.4ZM25.7 45.5 23.8 42.9H27.6ZM35 45.5 33.1 42.9H36.9ZM44.3 45.5 42.4 42.9H46.2ZM54.5 45.5 52.6 42.9H56.4Z" />
-      <path className="line thin" d="M15.5 30.5V42.9M25.7 30.5V42.9M35 30.5V42.9M44.3 30.5V42.9M54.5 30.5V42.9" />
-      <path className="black" d="M26 15.5Q10 15 4.5 2.5 18 3 31 9Z" />
-      <path className="red" d="M44 15.5Q60 15 65.5 2.5 52 3 39 9Z" />
-      <path className="goldline" d="M9 4.8Q16 12 25 14.4M61 4.8Q54 12 45 14.4M13 4Q19 9 28 11.5M57 4Q51 9 42 11.5" />
-      <path className="yellow" d="M27.5 12.5Q32 7 35 1.8 38 7 42.5 12.5Z" />
-      <path className="line thin" d="M31 10.8 35 6.4 39 10.8" />
-      <path className="white" d="M25.8 21Q25.5 31.5 35 34.2 44.5 31.5 44.2 21 44 12.5 35 12.5 26 12.5 25.8 21Z" />
-      <path className="yellow" d="M24.5 17.5Q35 9.5 45.5 17.5L44.8 13Q35 6.5 25.2 13Z" />
-      <path className="red thin" d="M35 9.4 36.2 11.2 35 13 33.8 11.2Z" />
-      <path className="black thin" d="M31.3 16.6 33.2 21.6 31.3 27.2 29.4 21.6ZM38.7 16.6 40.6 21.6 38.7 27.2 36.8 21.6Z" />
-      <path className="white thin" d="M29.9 21.7Q31.3 20.3 32.7 21.7 31.3 22.8 29.9 21.7ZM37.3 21.7Q38.7 20.3 40.1 21.7 38.7 22.8 37.3 21.7Z" />
-      <circle className="dot" cx="31.5" cy="21.6" r="0.75" />
-      <circle className="dot" cx="38.9" cy="21.6" r="0.75" />
-      <path className="line brow" d="M28.4 16.4 33.6 17.4M36.4 16.6Q39.2 13.6 42 15.6" />
-      <path className="line thin" d="M35 22V25.6H34.1" />
-      <path className="red thin" d="M29.4 27.4Q34 30.2 39 28.4 41.6 27.2 42.4 24.8 41.4 31.6 34.6 31.8 31.2 31.6 29.4 27.4Z" />
-      <path className="line thin" d="M42.4 24.8q.9-.7 1.3.3M30.6 28.4Q34.5 30.4 40.4 28.6" />
-      <circle className="yellow" cx="5.2" cy="3.4" r="2.6" />
-      <circle className="yellow" cx="64.8" cy="3.4" r="2.6" />
-      <circle className="yellow" cx="35" cy="2.8" r="2.3" />
+      {diamonds([[57, 52], [12, 74], [61, 64], [18, 90], [50, 100], [9, 46]], 'yellow thin')}
+      <path className="white" d="M61.5 5.5 68.5 8.5 64.5 18 58 15Z" />
+      <path className="white" d="M57 6 64 7.5 62.5 17.5 55.5 16Z" />
+      <path className="red thin" d="M59.8 9 61.3 11.8 59.6 14.4 58.2 11.6Z" />
+      <path className="red" d="M44 36.5 47.5 41 58 37.5 62.5 25 58 23.5 54.5 32.5Z" />
+      <path className="goldline" d="M49 38.6 56.6 35.6 60.4 25" />
+      <path className="yellow" d="M58 23.5 62.5 25 63.5 21.5 59 20Z" />
+      <path className="white" d="M59 20 63.5 21.5Q65 17.5 62 16 59 16.5 59 20Z" />
+      <path className="black" d="M27 37 31 41 21 50 14 57 11 53 17 45Z" />
+      <path className="goldline" d="M27.6 40.2 18.6 47.6 13 54.6" />
+      <path className="yellow" d="M14 57 11 53 8.5 55.5 11.5 59.5Z" />
+      <path className="white" d="M11.5 59.5 8.5 55.5Q5 57 6 61 9 63 11.5 59.5Z" />
+      <path className="line thin" d="M7 58.4 9.6 60.6M6.6 60.2 8.6 61.8" />
+      <path className="black" d="M36.5 63.5 45.5 64.5 54 69.5 51 76 39 70.5Z" />
+      <path className="black" d="M48 71 54 73.5 46.5 90 41 87.5Z" />
+      <path className="goldline" d="M40.5 67.4 50.6 72.4M50.4 74.4 44.2 88" />
+      <path className="red" d="M41 87.5 46.5 90 44.5 94.5 34.5 92.5Q29.5 90.5 30.5 86 33 89.5 37 89Z" />
+      <circle className="yellow" cx="30.3" cy="85.4" r="1.8" />
+      <path className="red" d="M26.5 63 36 63.5 32.5 81 29.5 99 23.5 98 25.5 80Z" />
+      <path className="goldline" d="M31 66 28.6 81 26.6 97.4" />
+      {diamonds([[29, 72], [28, 88]], 'yellow thin')}
+      <path className="black" d="M23.5 98 29.5 99 29 103.5 18 104.5Q12 104.5 11 99.5 14.5 102 18.5 100.5Z" />
+      <circle className="yellow" cx="10.8" cy="99" r="1.8" />
+      <path className="black" d="M27 37 37.5 34.5 36 62 26.5 60.5Q25 48 27 37Z" />
+      <path className="red" d="M37.5 34.5 46 37Q47 50 45 62H36Z" />
+      {diamonds([[31.5, 44], [31.2, 51], [31, 57.4], [41.5, 44], [41.2, 51], [40.8, 57.4]], 'yellow thin')}
+      <path className="goldline" d="M37.2 41 36.4 60" />
+      <path className="yellow" d="M26 59.5 45.5 61V64.8L26 63.2Z" />
+      <path className="red thin" d="M36 60.6 37.4 62.4 36 64.2 34.6 62.4Z" />
+      <path className="white" d="M26 33 30 36.5 31 31.5 35 37.5 37 32 40 37.5 43 31.5 45 36.5 49 33.5 46 39.5 41.5 38 37.5 41.5 33.5 38 28.5 39.5Z" />
+      <circle className="yellow thin" cx="28.5" cy="39.8" r="1" />
+      <circle className="yellow thin" cx="37.5" cy="41.8" r="1" />
+      <circle className="yellow thin" cx="46" cy="39.8" r="1" />
+      <g transform="translate(8 2.4) scale(0.84) rotate(-7 35 22)">
+        <path className="black" d="M26 15.5Q10 15 4.5 2.5 18 3 31 9Z" />
+        <path className="red" d="M44 15.5Q60 15 65.5 2.5 52 3 39 9Z" />
+        <path className="goldline" d="M9 4.8Q16 12 25 14.4M61 4.8Q54 12 45 14.4M13 4Q19 9 28 11.5M57 4Q51 9 42 11.5" />
+        <path className="yellow" d="M27.5 12.5Q32 7 35 1.8 38 7 42.5 12.5Z" />
+        <path className="line thin" d="M31 10.8 35 6.4 39 10.8" />
+        <path className="white" d="M25.8 21Q25.5 31.5 35 34.2 44.5 31.5 44.2 21 44 12.5 35 12.5 26 12.5 25.8 21Z" />
+        <path className="yellow" d="M24.5 17.5Q35 9.5 45.5 17.5L44.8 13Q35 6.5 25.2 13Z" />
+        <path className="red thin" d="M35 9.4 36.2 11.2 35 13 33.8 11.2Z" />
+        <path className="black thin" d="M31.3 16.6 33.2 21.6 31.3 27.2 29.4 21.6ZM38.7 16.6 40.6 21.6 38.7 27.2 36.8 21.6Z" />
+        <path className="white thin" d="M29.9 21.7Q31.3 20.3 32.7 21.7 31.3 22.8 29.9 21.7ZM37.3 21.7Q38.7 20.3 40.1 21.7 38.7 22.8 37.3 21.7Z" />
+        <circle className="dot" cx="31.5" cy="21.6" r="0.75" />
+        <circle className="dot" cx="38.9" cy="21.6" r="0.75" />
+        <path className="line brow" d="M28.4 16.4 33.6 17.4M36.4 16.6Q39.2 13.6 42 15.6" />
+        <path className="line thin" d="M35 22V25.6H34.1" />
+        <path className="red thin" d="M29.4 27.4Q34 30.2 39 28.4 41.6 27.2 42.4 24.8 41.4 31.6 34.6 31.8 31.2 31.6 29.4 27.4Z" />
+        <path className="line thin" d="M42.4 24.8q.9-.7 1.3.3M30.6 28.4Q34.5 30.4 40.4 28.6" />
+        <circle className="yellow" cx="5.2" cy="3.4" r="2.6" />
+        <circle className="yellow" cx="64.8" cy="3.4" r="2.6" />
+        <circle className="yellow" cx="35" cy="2.8" r="2.3" />
+      </g>
     </>
   );
 }
 
-/** Picture card artwork: the same figure twice, mirrored around the middle like a real playing card. */
+/** Picture card artwork: a whole-body jester on the jack; queen and king twice, mirrored around the middle like a real playing card. */
 function CourtFigure({ rank }: { rank: number }) {
+  if (rank === 11)
+    return (
+      <svg className="court-figure" viewBox="0 0 70 115" preserveAspectRatio="none">
+        <DancingJester />
+      </svg>
+    );
   return (
     <svg className="court-figure" viewBox="0 0 70 115" preserveAspectRatio="none">
       <svg width="70" height="57.5" viewBox="0 0 70 57.5">
@@ -194,7 +223,26 @@ export function CardView({ card, hidden, index = 0 }: { card: Card; hidden?: boo
   if (hidden)
     return (
       <div className="card card-back" role="img" aria-label="Piilotettu kortti" style={style}>
-        <span className="back-inner" aria-hidden="true" />
+        <svg className="back-art" viewBox="0 0 60 84" preserveAspectRatio="none" aria-hidden="true">
+          <svg x="5.5" y="5.5" width="49" height="73" viewBox="5.5 5.5 49 73">
+            <path className="lattice" d="M-84 0L0 84M-84 84L0 0M-78 0L6 84M-78 84L6 0M-72 0L12 84M-72 84L12 0M-66 0L18 84M-66 84L18 0M-60 0L24 84M-60 84L24 0M-54 0L30 84M-54 84L30 0M-48 0L36 84M-48 84L36 0M-42 0L42 84M-42 84L42 0M-36 0L48 84M-36 84L48 0M-30 0L54 84M-30 84L54 0M-24 0L60 84M-24 84L60 0M-18 0L66 84M-18 84L66 0M-12 0L72 84M-12 84L72 0M-6 0L78 84M-6 84L78 0M0 0L84 84M0 84L84 0M6 0L90 84M6 84L90 0M12 0L96 84M12 84L96 0M18 0L102 84M18 84L102 0M24 0L108 84M24 84L108 0M30 0L114 84M30 84L114 0M36 0L120 84M36 84L120 0M42 0L126 84M42 84L126 0M48 0L132 84M48 84L132 0M54 0L138 84M54 84L138 0M60 0L144 84M60 84L144 0" />
+            <circle className="corner" cx="5.5" cy="5.5" r="7" />
+            <circle className="corner" cx="54.5" cy="5.5" r="7" />
+            <circle className="corner" cx="5.5" cy="78.5" r="7" />
+            <circle className="corner" cx="54.5" cy="78.5" r="7" />
+            <circle className="ring" cx="5.5" cy="5.5" r="4" />
+            <circle className="ring" cx="54.5" cy="5.5" r="4" />
+            <circle className="ring" cx="5.5" cy="78.5" r="4" />
+            <circle className="ring" cx="54.5" cy="78.5" r="4" />
+          </svg>
+          <rect className="ring" x="3" y="3" width="54" height="78" rx="3" />
+          <rect className="ring" x="5.5" y="5.5" width="49" height="73" rx="1.5" />
+          <ellipse className="corner" cx="30" cy="42" rx="13.5" ry="18" />
+          <ellipse className="ring" cx="30" cy="42" rx="11" ry="15.5" />
+          <path className="gold" d="M30 29 33.6 42 30 55 26.4 42ZM20.5 42 30 39 39.5 42 30 45Z" />
+          <circle className="gem" cx="30" cy="42" r="2.3" />
+          <path className="gold" d="M30 11.5 32 15 30 18.5 28 15ZM30 65.5 32 69 30 72.5 28 69ZM12 42 14 39 16 42 14 45ZM44 42 46 39 48 42 46 45Z" />
+        </svg>
       </div>
     );
   const suit = SUIT_SYMBOLS[card.s];
