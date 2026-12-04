@@ -119,8 +119,8 @@ export function App() {
             {profile.name} · taso {level} · {titleFor(level)}
           </span>
         </div>
-        <div className="balance" aria-label={`Saldo ${money(balance)}`}>
-          <span className="balance-label">Saldosi</span>
+        <div className="balance" aria-label={`Net worth ${money(balance)}`}>
+          <span className="balance-label">Net worth</span>
           <span className="balance-value">{money(balance)}</span>
         </div>
       </header>
