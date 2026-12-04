@@ -58,7 +58,7 @@ Projektikohtaiset säännöt:
 ## 5. Projektin metadata
 
 - Nimi: Saloon 21 (työnimi)
-- Kuvaus: Villin lännen teemainen selainblackjack, joka opettaa pelaamaan, palkitsee kehittymisestä achievementeilla ja maustaa peliä bonuksilla, pop-upeilla ja bonuspeleillä.
+- Kuvaus: Pelirahalla toimiva selainkasino (musta, kulta ja tummanvioletti). Etusivulta pääsee blackjackiin (opettava, bonuksilla), rulettiin, 20 slottiin, noppaan, miinoihin, plinkoon, crashiin ja päivän pyörään. Alkuperäinen villin lännen blackjack on yksi kasinon peleistä.
 - Teknologiapino: TypeScript, React, Vite, tavallinen CSS
 - Tietokanta: ei ole. Edistyminen tallentuu selaimen localStorageen.
 - Repositorio: https://github.com/akselil512-debug/bj1.0.git (tyhjä alustushetkellä), ei submoduleja
@@ -181,6 +181,11 @@ Päätökset:
 | 2026-12-04 | Käyttäjä lähetti kolme mallikuvaa (kuvapankkien pelikorttikuvituksia). Niitä ei kopioida, koska ne ovat lisensoitavaa aineistoa. Kuvakortit piirrettiin itse samaan perinteiseen painokorttityyliin: valkoinen pohja, mustat ääriviivat, punainen, sininen ja keltainen, kädet, miekka, ruusu ja narrinsauva. |
 | 2026-12-04 | Käyttäjä halusi kuningattaresta ja narrista tummemman ja karismaattisemman. Ne piirrettiin uudelleen (musta, syvä punainen, kulta; kuningattarella korkea kaulus ja ruusu, narrilla silmämaalit, virne ja pelikortit) ja koko kuvakorttien väripaletti tummennettiin. Valmiin ilmaisen korttisarjan lataamiseen käyttäjä ei antanut lupaa, joten hahmot ovat edelleen omia piirroksia. |
 | 2026-12-04 | J-kortissa on kokovartalokuva tanssivasta narrista (ei peilattu). Kortin takapuoli sai yksityiskohtaisen kuvion (kultainen ristikko, kaksoiskehys, kulmakoristeet, keskimedaljonki) ja pöydän korttikenkä piirrettiin todenmukaisemmaksi. Kaikki omia SVG-piirroksia. |
+| 2026-12-04 | Käyttäjä pyysi täyden kasinon ("Royal Vegas" -määrittely). Royal Vegas on oikea nettikasino, joten sitä nimeä ei käytetä; käyttäjä päätti, että nimi pysyy (Saloon 21) ja ettei mikään saa vielä maksaa. Doc oletti loput, koska käyttäjä ei vastannut: kasino rakennetaan nykyisen pelin päälle samaan linkkiin, ilman palvelinta (tallennus laitteelle) ja vaiheittain. |
+| 2026-12-04 | Kasinon vaihe 1 (EPIC-007): uusi väriteema (musta, kulta, tummanvioletti), etusivu (banneri, haku, kategoriat, suosikit, suosituimmat, uudet, bonukset, laitekohtainen tulostaulu, alatunniste), 20 slottia, noppa, miinat, plinko, crash, lompakko pelihistorialla ja VIP-tasot. Palautusprosentit on laskettu ja kirjattu tiedostoon `docs/casino-math.md`; kaikilla 20 slotilla on sama matematiikka. Pelin tekstit ovat suomeksi, banneri englanniksi käyttäjän määrittelyn mukaan. |
+| 2026-12-04 | Kasinon vaihe 2 (ei vielä tehty): baccarat, Texas Hold'em, videopokeri, amerikkalainen ruletti, onnenpyörä ja hallintapaneeli. Yhteiset tilit, yhteinen tulostaulu ja oikea backend vaativat palvelimen (avoin kysymys 2). |
+
+Tilanne 2026-12-04 ilta: kasinon vaihe 1 on julkaistu (86 yksikkötestiä ja 9 selaintestiä läpi).
 
 Tilanne 2026-11-22 ilta: peli avautuu aulaan, ja mukana ovat ruletti ja päivän pyörä (70 yksikkötestiä ja 8 selaintestiä läpi). Designista toteuttamatta: moninpelipöydät, pöytälista ja tulostaulu (vaativat palvelimen), kokoelma sekä live-jakaja (vaatii oman tai lisensoidun kuva- tai videoaineiston).
 

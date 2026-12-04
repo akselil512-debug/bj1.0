@@ -146,3 +146,64 @@ test('fits a phone screen and meets WCAG 2.1 AA checks on every screen', async (
   );
   expect(small).toEqual([]);
 });
+
+test('the casino home lists games and every quick game settles into the wallet', async ({ page }) => {
+  await enter(page);
+  await page.getByRole('button', { name: 'Aula', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'WELCOME TO SALOON 21' })).toBeVisible();
+  expect(await page.locator('.g-tile').count()).toBeGreaterThanOrEqual(27);
+
+  // Search and favourites
+  await page.getByLabel('Hae peliä').fill('plinko');
+  await expect(page.locator('.g-tile')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Lisää suosikkeihin: Plinko' }).click();
+  await page.getByLabel('Hae peliä').fill('');
+  await expect(page.getByRole('heading', { name: 'Suosikkisi' })).toBeVisible();
+
+  // Slots: at least 20 machines, and a spin settles
+  await page.getByRole('button', { name: 'Slotit', exact: true }).click();
+  expect(await page.locator('.g-tile').count()).toBeGreaterThanOrEqual(20);
+  await page.locator('.g-open').first().click();
+  expect(await axeViolations(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Pyöräytä kelat' }).click();
+  await expect(page.locator('.result-line')).toHaveText(/Voitit|Ei voittoa/, { timeout: 5000 });
+
+  const openGame = async (name: string) => {
+    await page.getByRole('button', { name: 'Aula', exact: true }).click();
+    await page.getByLabel('Hae peliä').fill(name);
+    await page.locator('.g-open').first().click();
+    expect(await axeViolations(page), name).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), name).toBe(true);
+  };
+
+  await openGame('Noppa');
+  await page.getByRole('button', { name: 'Heitä noppaa' }).click();
+  await expect(page.locator('.result-line')).toHaveText(/Heitto/);
+
+  await openGame('Miinat');
+  await page.getByRole('button', { name: 'Aloita kierros' }).click();
+  await expect(page.getByRole('button', { name: /^Nosta/ })).toBeDisabled();
+  await page.getByRole('button', { name: 'Ruutu 1, suljettu' }).click();
+  if (await page.getByRole('button', { name: /^Nosta/ }).isVisible()) await page.getByRole('button', { name: /^Nosta/ }).click();
+  await expect(page.locator('.result-line')).toHaveText(/Nostit|Osuit miinaan/);
+
+  await openGame('Plinko');
+  await page.getByRole('button', { name: 'Pudota kuula' }).click();
+  await expect(page.locator('.result-line')).toHaveText(/Kerroin/, { timeout: 5000 });
+
+  await openGame('Crash');
+  await page.getByRole('button', { name: '1,50×' }).click();
+  await page.getByRole('button', { name: 'Aloita nousu' }).click();
+  await expect(page.locator('.result-line')).toHaveText(/Nostit kertoimella 1,50×|Romahti/, { timeout: 8000 });
+
+  // Wallet shows the five games and the VIP tier
+  await page.getByRole('button', { name: 'Profiili', exact: true }).click();
+  await page.getByRole('button', { name: 'Lompakko', exact: true }).click();
+  expect(await axeViolations(page)).toEqual([]);
+  await expect(page.locator('.history tbody tr')).toHaveCount(5);
+  await expect(page.getByRole('heading', { name: /VIP-taso/ })).toBeVisible();
+  const small = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('button')).filter((b) => b.offsetParent && (b.offsetHeight < 44 || b.offsetWidth < 44)).map((b) => b.textContent),
+  );
+  expect(small).toEqual([]);
+});

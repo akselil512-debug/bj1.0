@@ -52,8 +52,32 @@ export interface Profile {
   settings: { hints: boolean; calm: boolean };
   tutorialDone: boolean;
   daily: DailyState;
+  casino: CasinoState;
   createdAt: number;
 }
+
+/** One finished game for the wallet and game history. `net` is the change in balance. */
+export interface HistoryEntry {
+  t: number;
+  game: string;
+  net: number;
+}
+export interface CasinoState {
+  favourites: string[];
+  history: HistoryEntry[]; // newest first
+}
+export const HISTORY_LIMIT = 60;
+export const emptyCasino = (): CasinoState => ({ favourites: [], history: [] });
+
+/** VIP tiers by experience. */
+export const VIP_TIERS = [
+  { name: 'Pronssi', xp: 0 },
+  { name: 'Hopea', xp: 500 },
+  { name: 'Kulta', xp: 2500 },
+  { name: 'Platina', xp: 10000 },
+  { name: 'Timantti', xp: 40000 },
+];
+export const vipFor = (xp: number) => VIP_TIERS.filter((t) => xp >= t.xp).pop()!;
 
 export const emptyStats = (): Stats => ({
   rounds: 0, hands: 0, wins: 0, losses: 0, pushes: 0, blackjacks: 0, decisions: 0, correct: 0,
@@ -67,7 +91,7 @@ export function newProfile(name: string, pin: string, now: number): Profile {
   return {
     id: `p${now.toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
     name, pin, balance: START_BALANCE, xp: 0, stats: emptyStats(), achievements: {},
-    settings: { hints: true, calm: false }, tutorialDone: false, daily: emptyDaily(), createdAt: now,
+    settings: { hints: true, calm: false }, tutorialDone: false, daily: emptyDaily(), casino: emptyCasino(), createdAt: now,
   };
 }
 
@@ -143,7 +167,9 @@ export interface Update {
   leveledUp: boolean;
 }
 
-function finalize(before: Profile, next: Profile, now: number): Update {
+function finalize(before: Profile, next: Profile, now: number, game: string): Update {
+  if (next.balance !== before.balance || !game.startsWith('bonus'))
+    next.casino.history = [{ t: now, game, net: next.balance - before.balance }, ...next.casino.history].slice(0, HISTORY_LIMIT);
   next.stats.peakBalance = Math.max(next.stats.peakBalance, next.balance);
   const unlocked = ACHIEVEMENTS.filter((a) => !next.achievements[a.id] && a.test(next));
   for (const a of unlocked) next.achievements[a.id] = now;
@@ -161,7 +187,24 @@ const clone = (p: Profile): Profile => ({
   achievements: { ...p.achievements },
   settings: { ...p.settings },
   daily: { ...p.daily },
+  casino: { favourites: [...p.casino.favourites], history: p.casino.history },
 });
+
+/** Applies one finished quick game (slots, dice, mines, plinko, crash). */
+export function applyCasino(profile: Profile, game: string, stake: number, payout: number, now: number): Update {
+  const next = clone(profile);
+  next.balance += payout - stake;
+  next.stats.biggestWin = Math.max(next.stats.biggestWin, payout - stake);
+  next.xp += 5;
+  return finalize(profile, next, now, game);
+}
+
+export function toggleFavourite(profile: Profile, game: string): Profile {
+  const next = clone(profile);
+  const has = next.casino.favourites.includes(game);
+  next.casino.favourites = has ? next.casino.favourites.filter((g) => g !== game) : [...next.casino.favourites, game];
+  return next;
+}
 
 /** Applies a finished round to the profile. */
 export function applyRound(profile: Profile, round: Round, decisions: Decision[], now: number): Update {
@@ -219,7 +262,7 @@ export function applyRound(profile: Profile, round: Round, decisions: Decision[]
   next.balance = round.balance;
   next.xp += xp;
   next.tutorialDone = true;
-  return finalize(profile, next, now);
+  return finalize(profile, next, now, 'blackjack');
 }
 
 export function applyBonusGame(
@@ -234,14 +277,14 @@ export function applyBonusGame(
   if (result.jackpot) next.stats.jackpots++;
   next.stats.biggestWin = Math.max(next.stats.biggestWin, result.amount);
   next.xp += 50;
-  return finalize(profile, next, now);
+  return finalize(profile, next, now, 'bonus-game');
 }
 
 export function applyEvent(profile: Profile, chips: number, now: number): Update {
   const next = clone(profile);
   next.stats.events++;
   next.balance += chips;
-  return finalize(profile, next, now);
+  return finalize(profile, next, now, 'bonus-event');
 }
 
 /** Tops the balance up for free when the player cannot afford the minimum bet. */
@@ -250,7 +293,7 @@ export function refillIfBroke(profile: Profile, minBet: number, now: number): Up
   const next = clone(profile);
   next.balance = START_BALANCE;
   next.stats.refills++;
-  return finalize(profile, next, now);
+  return finalize(profile, next, now, 'bonus-refill');
 }
 
 /** Applies a settled roulette spin. The stake has not been taken from the balance yet. */
@@ -261,7 +304,7 @@ export function applyRoulette(profile: Profile, result: SpinResult, now: number)
   if (result.winners.some((key) => key.startsWith('n'))) next.stats.rouletteStraightWins++;
   next.stats.biggestWin = Math.max(next.stats.biggestWin, result.net);
   next.xp += 5;
-  return finalize(profile, next, now);
+  return finalize(profile, next, now, 'roulette');
 }
 
 export function applyDaily(profile: Profile, result: WheelResult, now: number): Update {
@@ -270,5 +313,5 @@ export function applyDaily(profile: Profile, result: WheelResult, now: number): 
   next.daily = result.state;
   next.stats.wheelSpins++;
   next.xp += 10;
-  return finalize(profile, next, now);
+  return finalize(profile, next, now, 'bonus-daily');
 }

@@ -100,7 +100,7 @@
 .hands.count-3 .turn, .hands.count-4 .turn, .hands.count-5 .turn { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .hands.count-4 .seat-title, .hands.count-5 .seat-title { font-size: 0.8rem; gap: 4px; }
 .hands.count-4 .hand-bet, .hands.count-5 .hand-bet { font-size: 0.75rem; }
-.table:not(.roulette) > .controls { position: sticky; bottom: 68px; z-index: 4; background: linear-gradient(180deg, oklch(1 0 0 / 0.1) 0%, oklch(1 0 0 / 0.02) 60px, transparent 64px), oklch(0.26 0.05 160); }
+.table:not(.roulette) > .controls { position: sticky; bottom: 68px; z-index: 4; background: linear-gradient(180deg, oklch(1 0 0 / 0.1) 0%, oklch(1 0 0 / 0.02) 60px, transparent 64px), oklch(0.26 0.05 300); }
 
 /* Tighter layout so one hand and its buttons fit a phone screen without scrolling */
 .table:not(.roulette) .felt:not(.idle) { border-radius: 22px 22px 70px 70px / 22px 22px 44px 44px; padding: 6px 6px 16px; }

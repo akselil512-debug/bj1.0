@@ -3,13 +3,17 @@ import { levelFor, Profile, titleFor, Update } from '../game/progress';
 import { loadProfiles, safeStore, saveProfiles } from '../game/storage';
 import { Gate } from './Gate';
 import { Table } from './Table';
-import { Lobby } from './Lobby';
+import { Home } from './Home';
+import { Slots } from './Slots';
+import { Crash, Dice, Mines, Plinko } from './Quick';
+import { WalletScreen } from './Wallet';
+import { SLOT_THEMES } from './catalog';
 import { Roulette } from './Roulette';
 import { Wheel } from './Wheel';
 import { ProfileScreen, RulesScreen, SettingsScreen } from './Screens';
 import { money } from './common';
 
-export type Screen = 'lobby' | 'table' | 'roulette' | 'wheel' | 'profile' | 'rules' | 'settings';
+export type Screen = 'lobby' | 'table' | 'roulette' | 'wheel' | 'profile' | 'wallet' | 'rules' | 'settings' | 'slots' | 'dice' | 'mines' | 'plinko' | 'crash';
 
 const icon = (paths: ReactNode) => (
   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
@@ -26,10 +30,12 @@ const NAV: { id: Screen; label: string; icon: ReactNode }[] = [
 ];
 const SUBTABS: [Screen, string][] = [
   ['profile', 'Tiedot'],
+  ['wallet', 'Lompakko'],
   ['rules', 'Säännöt'],
   ['settings', 'Asetukset'],
 ];
-const isProfileArea = (s: Screen) => s === 'profile' || s === 'rules' || s === 'settings';
+const isProfileArea = (s: Screen) => s === 'profile' || s === 'wallet' || s === 'rules' || s === 'settings';
+const GAME_SCREENS: Record<string, Screen> = { blackjack: 'table', roulette: 'roulette', wheel: 'wheel', dice: 'dice', mines: 'mines', plinko: 'plinko', crash: 'crash' };
 
 interface Toast {
   id: number;
@@ -46,6 +52,7 @@ export function App() {
   const [screen, setScreen] = useState<Screen>('lobby');
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [liveBalance, setLiveBalance] = useState<number | null>(null);
+  const [slotId, setSlotId] = useState(SLOT_THEMES[0].id);
 
   const profile = useMemo(() => profiles.find((p) => p.id === activeId) ?? null, [profiles, activeId]);
 
@@ -96,6 +103,12 @@ export function App() {
 
   const level = levelFor(profile.xp);
   const balance = liveBalance ?? profile.balance;
+  const openGame = (id: string) => {
+    if (id.startsWith('slots:')) {
+      setSlotId(id.slice(6));
+      setScreen('slots');
+    } else if (GAME_SCREENS[id]) setScreen(GAME_SCREENS[id]);
+  };
 
   return (
     <div className={`app with-nav ${profile.settings.calm ? 'calm' : ''}`}>
@@ -113,7 +126,12 @@ export function App() {
       </header>
 
       <main className="main">
-        {screen === 'lobby' && <Lobby profile={profile} go={setScreen} />}
+        {screen === 'lobby' && <Home profile={profile} profiles={profiles} open={openGame} onSave={saveProfile} />}
+        {screen === 'slots' && <Slots key={slotId} profile={profile} theme={SLOT_THEMES.find((t) => t.id === slotId) ?? SLOT_THEMES[0]} onUpdate={applyUpdate} />}
+        {screen === 'dice' && <Dice profile={profile} onUpdate={applyUpdate} />}
+        {screen === 'mines' && <Mines profile={profile} onUpdate={applyUpdate} />}
+        {screen === 'plinko' && <Plinko profile={profile} onUpdate={applyUpdate} />}
+        {screen === 'crash' && <Crash profile={profile} onUpdate={applyUpdate} />}
         {/* Both tables stay mounted so that leaving one mid-round does not cancel the round. */}
         <div className="table-wrap" hidden={screen !== 'table'}>
           <Table key={profile.id} profile={profile} onUpdate={applyUpdate} onSave={saveProfile} onBalance={setLiveBalance} notify={toast} />
@@ -132,6 +150,7 @@ export function App() {
           </nav>
         )}
         {screen === 'profile' && <ProfileScreen profile={profile} />}
+        {screen === 'wallet' && <WalletScreen profile={profile} />}
         {screen === 'rules' && <RulesScreen />}
         {screen === 'settings' && (
           <SettingsScreen

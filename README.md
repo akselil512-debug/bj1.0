@@ -1,6 +1,6 @@
 # Saloon 21
 
-Wild West themed blackjack for the browser. Play money only. It teaches basic strategy, rewards progress with levels and achievements, and adds special hands, side bets, pop-up events and nested bonus games.
+A play-money casino for the browser: blackjack that teaches basic strategy (with special hands, side bets, pop-up events and nested bonus games), European roulette, 20 slot machines, dice, mines, plinko, crash and a daily wheel. No real money, no server; progress is saved on the device. Returns for the quick games are in `docs/casino-math.md`.
 
 The game UI is in Finnish.
 

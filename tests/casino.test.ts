@@ -1,0 +1,127 @@
+import { describe, expect, it } from 'vitest';
+import {
+  crashAt, crashPoint, diceMultiplier, diceWins, dropBall, evaluateSlots, lineWin, minesMultiplier, PAYLINES, placeMines,
+  PLINKO, plinkoRtp, rollDice, slotRtp, SLOT_PAYS, spinReels, DICE_MAX, DICE_MIN,
+} from '../src/game/casino';
+import { mulberry32 } from '../src/game/cards';
+import { applyCasino, newProfile, vipFor, VIP_TIERS } from '../src/game/progress';
+
+describe('slots', () => {
+  it('returns between 94 % and 97 % in the long run (exact enumeration)', () => {
+    const rtp = slotRtp();
+    expect(rtp).toBeGreaterThan(0.94);
+    expect(rtp).toBeLessThan(0.97);
+  });
+  it('pays a line from the left and lets wilds stand in', () => {
+    expect(lineWin([3, 3, 3, 5, 6])).toEqual({ symbol: 3, count: 3, pay: SLOT_PAYS[3][0] });
+    expect(lineWin([0, 3, 0, 3, 7])).toEqual({ symbol: 3, count: 4, pay: SLOT_PAYS[3][1] });
+    expect(lineWin([0, 0, 0, 0, 0])).toEqual({ symbol: 0, count: 5, pay: SLOT_PAYS[0][2] });
+    expect(lineWin([3, 3, 5, 3, 3])).toBeNull();
+    expect(lineWin([5, 3, 3, 3, 3])).toBeNull();
+  });
+  it('adds up every winning payline', () => {
+    const grid = Array.from({ length: 5 }, () => [7, 7, 7]);
+    const result = evaluateSlots(grid, 10);
+    expect(result.wins).toHaveLength(PAYLINES.length);
+    expect(result.total).toBe(PAYLINES.length * SLOT_PAYS[7][2] * 10);
+  });
+  it('deals a 5 x 3 grid of known symbols', () => {
+    const grid = spinReels(mulberry32(1));
+    expect(grid).toHaveLength(5);
+    for (const reel of grid) {
+      expect(reel).toHaveLength(3);
+      for (const s of reel) expect(s).toBeGreaterThanOrEqual(0), expect(s).toBeLessThan(SLOT_PAYS.length);
+    }
+  });
+});
+
+describe('dice', () => {
+  it('returns at most 99 % and at least 97 % for every target', () => {
+    for (let target = DICE_MIN; target <= DICE_MAX; target++) {
+      const rtp = (target / 100) * diceMultiplier(target);
+      expect(rtp, String(target)).toBeLessThanOrEqual(0.99 + 1e-9);
+      expect(rtp, String(target)).toBeGreaterThan(0.97);
+    }
+  });
+  it('wins only when the roll is under the target', () => {
+    expect(diceWins(49.99, 50)).toBe(true);
+    expect(diceWins(50, 50)).toBe(false);
+    expect(rollDice(() => 0.123456)).toBe(12.34);
+    expect(rollDice(() => 0.999999)).toBe(99.99);
+  });
+});
+
+describe('mines', () => {
+  it('places the requested number of mines on the 25 squares', () => {
+    const mines = placeMines(mulberry32(7), 5);
+    expect(mines.size).toBe(5);
+    for (const m of mines) expect(m).toBeGreaterThanOrEqual(0), expect(m).toBeLessThan(25);
+  });
+  it('pays fair odds times 0.99, rounded down', () => {
+    expect(minesMultiplier(3, 0)).toBe(0.99);
+    expect(minesMultiplier(3, 1)).toBe(1.12); // 0.99 * 25/22 = 1.125
+    expect(minesMultiplier(1, 24)).toBe(24.75); // 0.99 * 25
+    for (const mines of [1, 3, 5, 10])
+      for (let picks = 1; picks <= 25 - mines; picks++) {
+        let chance = 1;
+        for (let i = 0; i < picks; i++) chance *= (25 - mines - i) / (25 - i);
+        expect(chance * minesMultiplier(mines, picks)).toBeLessThanOrEqual(0.99 + 1e-9);
+      }
+  });
+});
+
+describe('plinko', () => {
+  it('returns about 99 % on every risk level', () => {
+    for (const risk of ['low', 'medium', 'high'] as const) {
+      expect(PLINKO[risk]).toHaveLength(13);
+      expect(plinkoRtp(risk), risk).toBeGreaterThan(0.985);
+      expect(plinkoRtp(risk), risk).toBeLessThan(0.995);
+    }
+  });
+  it('lands in the slot that matches the number of right bounces', () => {
+    const ball = dropBall(mulberry32(3));
+    expect(ball.path).toHaveLength(12);
+    expect(ball.slot).toBe(ball.path.filter(Boolean).length);
+    expect(dropBall(() => 0).slot).toBe(12);
+    expect(dropBall(() => 0.9).slot).toBe(0);
+  });
+});
+
+describe('crash', () => {
+  it('follows P(crash >= x) = 0.99 / x', () => {
+    expect(crashPoint(() => 0)).toBe(1);
+    expect(crashPoint(() => 0.5)).toBe(1.98);
+    expect(crashPoint(() => 0.99)).toBe(99);
+    const rng = mulberry32(11);
+    let over2 = 0;
+    const n = 200000;
+    for (let i = 0; i < n; i++) if (crashPoint(rng) >= 2) over2++;
+    expect(over2 / n).toBeGreaterThan(0.485);
+    expect(over2 / n).toBeLessThan(0.505);
+  });
+  it('starts the climb at 1.00', () => {
+    expect(crashAt(0)).toBe(1);
+    expect(crashAt(9000)).toBe(2.71);
+  });
+});
+
+describe('profile updates for casino games', () => {
+  it('moves the balance by payout minus stake and records the game', () => {
+    const p = newProfile('Testaaja', '123', 1);
+    const u = applyCasino(p, 'dice', 1000, 1980, 2);
+    expect(u.profile.balance).toBe(p.balance + 980);
+    expect(u.profile.casino.history[0]).toEqual({ t: 2, game: 'dice', net: 980 });
+    expect(p.casino.history).toHaveLength(0);
+  });
+  it('keeps only the latest 60 history rows', () => {
+    let p = newProfile('Testaaja', '123', 1);
+    for (let i = 0; i < 70; i++) p = applyCasino(p, 'dice', 100, 0, i).profile;
+    expect(p.casino.history).toHaveLength(60);
+    expect(p.casino.history[0].t).toBe(69);
+  });
+  it('maps experience to VIP tiers', () => {
+    expect(vipFor(0).name).toBe(VIP_TIERS[0].name);
+    expect(vipFor(VIP_TIERS[2].xp).name).toBe(VIP_TIERS[2].name);
+    expect(vipFor(10 ** 9).name).toBe(VIP_TIERS[VIP_TIERS.length - 1].name);
+  });
+});

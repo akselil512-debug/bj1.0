@@ -1,8 +1,8 @@
 :root {
-  /* Page, panel and button surfaces. Dark green since 2026-12-04; the names are kept from the earlier brown look. */
-  --wood: oklch(0.2 0.045 160);
-  --wood-light: oklch(0.29 0.055 160);
-  --wood-line: oklch(0.44 0.07 160);
+  /* Page, panel and button surfaces: near-black with dark purple. The names are kept from the earlier brown look. */
+  --wood: oklch(0.13 0.03 300);
+  --wood-light: oklch(0.21 0.06 300);
+  --wood-line: oklch(0.4 0.1 300);
   --felt: oklch(0.42 0.09 155);
   --felt-dark: oklch(0.32 0.08 155);
   --gold: oklch(0.82 0.14 85);
@@ -21,7 +21,7 @@
 html, body { margin: 0; height: 100%; }
 body {
   background: var(--wood);
-  background-image: repeating-linear-gradient(90deg, transparent 0 78px, oklch(0.16 0.04 160 / 0.55) 78px 80px);
+  background-image: repeating-linear-gradient(90deg, transparent 0 78px, oklch(0.16 0.04 300 / 0.55) 78px 80px);
   color: var(--paper);
   font-family: var(--body);
   font-size: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
@@ -140,7 +140,7 @@ button, input, textarea { font: inherit; }
 .paytables ul { list-style: none; margin: 0; padding: 0; }
 .paytables li { display: flex; justify-content: space-between; gap: 6px; padding: 2px 0; border-bottom: 1px solid var(--wood-line); }
 
-.hint, .prompt, .feedback { background: oklch(0.17 0.035 160); border-left: 4px solid var(--gold); border-radius: 6px; padding: 8px 10px; font-size: 0.95rem; }
+.hint, .prompt, .feedback { background: oklch(0.17 0.035 300); border-left: 4px solid var(--gold); border-radius: 6px; padding: 8px 10px; font-size: 0.95rem; }
 .prompt { border-left-color: var(--paper); }
 .actions { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
 .actions.two { grid-template-columns: 1fr 1fr; }
@@ -173,7 +173,7 @@ input:not([type='checkbox']), textarea {
 }
 textarea { font-family: ui-monospace, Menlo, monospace; font-size: 0.8rem; word-break: break-all; }
 input.pin { letter-spacing: 0.5em; font-size: 1.4rem; text-align: center; max-width: 10ch; }
-.logo { font-size: clamp(2.4rem, 1.6rem + 5vw, 3.6rem); text-align: center; color: var(--gold); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 8vh; text-shadow: 0 3px 0 oklch(0.12 0.03 160); }
+.logo { font-size: clamp(2.4rem, 1.6rem + 5vw, 3.6rem); text-align: center; color: var(--gold); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 8vh; text-shadow: 0 3px 0 oklch(0.12 0.03 300); }
 .logo span { color: var(--paper); }
 .tagline { text-align: center; margin-bottom: 8px; }
 .gate-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
@@ -195,7 +195,7 @@ td:last-child, th:last-child { text-align: right; white-space: nowrap; font-weig
 .confirm { display: flex; flex-direction: column; gap: 8px; }
 
 /* Overlays */
-.overlay { position: fixed; inset: 0; background: oklch(0.1 0.02 160 / 0.82); display: grid; place-items: center; padding: 16px; z-index: 10; overflow-y: auto; }
+.overlay { position: fixed; inset: 0; background: oklch(0.1 0.02 300 / 0.82); display: grid; place-items: center; padding: 16px; z-index: 10; overflow-y: auto; }
 .modal {
   width: min(100%, 460px); background: var(--wood-light); border: 4px solid var(--gold); border-radius: 18px; padding: 18px;
   display: flex; flex-direction: column; gap: 12px; text-align: center; position: relative; overflow: hidden; animation: pop 0.25s ease-out;
@@ -237,7 +237,7 @@ td:last-child, th:last-child { text-align: right; white-space: nowrap; font-weig
 .app.with-nav { padding-bottom: 0; }
 .bottom-nav {
   position: sticky; bottom: 0; z-index: 5; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 10px -12px 0;
-  padding: 4px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid oklch(1 0 0 / 0.26); background: oklch(0.17 0.035 160);
+  padding: 4px 6px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid oklch(1 0 0 / 0.26); background: oklch(0.17 0.035 300);
 }
 .nav-item {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 52px; padding: 0;
@@ -257,7 +257,7 @@ td:last-child, th:last-child { text-align: right; white-space: nowrap; font-weig
 .action.best { border: 2px solid var(--gold); }
 .panel, .controls {
   border: 1px solid oklch(1 0 0 / 0.26);
-  background: linear-gradient(180deg, oklch(1 0 0 / 0.1) 0%, oklch(1 0 0 / 0.02) 60px, transparent 64px), oklch(0.29 0.055 160 / 0.72);
+  background: linear-gradient(180deg, oklch(1 0 0 / 0.1) 0%, oklch(1 0 0 / 0.02) 60px, transparent 64px), oklch(0.29 0.055 300 / 0.72);
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.3), 0 6px 18px oklch(0 0 0 / 0.35);
 }
 .felt { box-shadow: 0 10px 22px oklch(0 0 0 / 0.5), inset 0 6px 12px oklch(0 0 0 / 0.35); }
@@ -282,28 +282,7 @@ td:last-child, th:last-child { text-align: right; white-space: nowrap; font-weig
 .celebrate-amount { font-size: 2.6rem; }
 
 /* Lobby */
-.lobby h1 { font-size: 1.45rem; line-height: 1.1; }
-.lights { height: 14px; border-radius: 999px; background: radial-gradient(circle, oklch(0.93 0.12 90) 0 3px, transparent 3.5px) 6px 50% / 24px 14px repeat-x, oklch(0.55 0.2 27); box-shadow: inset 0 0 0 1px oklch(0 0 0 / 0.4); }
-.hero {
-  position: relative; min-height: 220px; overflow: hidden; border-radius: 20px; border: 4px solid var(--gold-deep); box-shadow: 0 10px 22px oklch(0 0 0 / 0.5);
-  background: radial-gradient(ellipse 62% 46% at 62% 6%, oklch(1 0 0 / 0.2), transparent 72%), repeating-linear-gradient(90deg, oklch(0 0 0 / 0.42) 0 5px, transparent 5px 18px, oklch(1 0 0 / 0.07) 18px 22px, transparent 22px 33px), linear-gradient(180deg, oklch(0.34 0.11 28), oklch(0.16 0.05 30) 62%);
-}
-.hero-felt { position: absolute; left: -10%; right: -10%; top: 142px; bottom: -20px; border-radius: 50% 50% 0 0 / 12px 12px 0 0; background: radial-gradient(ellipse 80% 90% at 60% 10%, var(--felt), var(--felt-dark) 85%); box-shadow: inset 0 6px 10px oklch(0 0 0 / 0.45); }
-.hero-cards { position: absolute; right: 22px; top: 62px; display: flex; }
-.hero-card { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 78px; height: 110px; border-radius: 10px; background: linear-gradient(160deg, oklch(1 0 0), oklch(0.92 0.02 85)); color: var(--ink); font-family: var(--display); font-size: 2.2rem; font-weight: 700; line-height: 1; box-shadow: 0 8px 16px oklch(0 0 0 / 0.55); transform: rotate(-8deg); }
-.hero-card + .hero-card { margin-left: -26px; margin-top: 12px; transform: rotate(7deg); }
-.hero-card small { font-size: 1.9rem; }
-.hero-text { position: relative; width: 168px; padding: 14px; display: flex; flex-direction: column; gap: 6px; }
-.hero-text .btn { margin-top: 6px; }
 .eyebrow { font-size: 0.75rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--gold); }
-.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.tile { align-items: center; text-align: center; gap: 6px; padding: 12px 10px; }
-.tile h2 { font-size: 1.15rem; color: var(--gold); }
-.tile .btn { min-height: 44px; padding: 6px 8px; font-size: 0.95rem; }
-.mini-roulette, .mini-wheel { width: 76px; height: 76px; border-radius: 50%; box-shadow: 0 4px 10px oklch(0 0 0 / 0.5), inset 0 0 0 5px var(--gold-deep), inset 0 0 0 7px oklch(0.2 0.02 60); }
-.mini-roulette { background: radial-gradient(circle, var(--gold) 0 9px, oklch(0.24 0.04 55) 10px 20px, transparent 21px), repeating-conic-gradient(oklch(0.5 0.19 27) 0 20deg, oklch(0.16 0.02 60) 20deg 40deg); }
-.mini-wheel { background: radial-gradient(circle, var(--gold) 0 10px, transparent 11px), conic-gradient(oklch(0.42 0.16 27) 0 45deg, oklch(0.2 0.03 55) 45deg 90deg, oklch(0.42 0.16 27) 90deg 135deg, oklch(0.2 0.03 55) 135deg 180deg, oklch(0.42 0.16 27) 180deg 225deg, oklch(0.2 0.03 55) 225deg 270deg, oklch(0.42 0.16 27) 270deg 315deg, var(--gold) 315deg 360deg); }
-.soon h2 { font-size: 1.1rem; }
 
 /* Roulette */
 .wheel-area { flex: 0 0 auto; min-height: 0; flex-direction: row; align-items: center; justify-content: flex-start; gap: 14px; padding: 12px; }

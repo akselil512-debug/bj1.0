@@ -1,6 +1,6 @@
 // Saving profiles on the device and moving them between devices with a transfer code.
 
-import { emptyStats, Profile } from './progress';
+import { emptyStats, HISTORY_LIMIT, Profile } from './progress';
 import { emptyDaily } from './daily';
 
 const KEY = 'saloon21.v1';
@@ -93,6 +93,15 @@ function normalize(raw: any): Profile | null {
       raw.daily && /^\d{4}-\d{2}-\d{2}$/.test(raw.daily.lastSpin) && isCount(raw.daily.streak) && raw.daily.streak <= 7
         ? { lastSpin: raw.daily.lastSpin, streak: raw.daily.streak }
         : emptyDaily(),
+    casino: {
+      favourites: Array.isArray(raw.casino?.favourites) ? raw.casino.favourites.filter((g: unknown) => typeof g === 'string').slice(0, 100) : [],
+      history: Array.isArray(raw.casino?.history)
+        ? raw.casino.history
+            .filter((h: any) => h && isCount(h.t) && typeof h.game === 'string' && Number.isFinite(h.net))
+            .slice(0, HISTORY_LIMIT)
+            .map((h: any) => ({ t: h.t, game: h.game, net: h.net }))
+        : [],
+    },
     createdAt: isCount(raw.createdAt) ? raw.createdAt : Date.now(),
   };
 }
