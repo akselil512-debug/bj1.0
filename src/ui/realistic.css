@@ -131,4 +131,6 @@
 .court-figure .lips { fill: none; stroke: oklch(0.52 0.21 27); stroke-width: 1.8; }
 .court-figure .smile { fill: oklch(0.98 0.01 90); stroke-width: 1.3; }
 .court-figure .court-suit { fill: oklch(0.98 0.01 90); stroke: oklch(0.2 0.03 60); stroke-width: 0.6; font-size: 17px; font-family: Georgia, 'Times New Roman', serif; }
+/* Corner letters sit above the figure; isolation keeps them from showing through the next card in the fan */
+.card { isolation: isolate; }
 .card-corner { z-index: 1; }
