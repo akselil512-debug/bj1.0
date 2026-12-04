@@ -177,7 +177,7 @@ Päätökset:
 | 2026-12-04 | Doc vastaa englanniksi, vaikka käyttäjä puhuu ruotsia (korvaa edellisen rivin kielisäännön). Pelin tekstit pysyvät suomeksi. |
 | 2026-12-04 | Korttien numerot ja maat: pata ja risti tummanvihreä, hertta ja ruutu hehkuva punainen. Käsien summat pöydässä tummanvihreät, yli 21 hehkuva punainen. |
 | 2026-12-04 | Ruskea taustaväri vaihdettiin tummanvihreäksi koko pelissä (sivun tausta, paneelit, napit, alavalikko). Puiset esineet (pöydän reuna, rulettimalja, tynnyrit) pysyvät puunvärisinä. |
-| 2026-12-04 | Kuvakorteissa on piirretty hahmo: jätkässä (J) narri käyttäjän toiveesta, kuningattaressa kuningatar ja kuninkaassa kuningas. Hahmot ovat omia SVG-piirroksia (`CourtFigure`, `src/ui/common.tsx`). Pakassa ei ole jokeria. |
+| 2026-12-04 | Kuvakorteissa on piirretty hahmo: jätkässä (J) narri käyttäjän toiveesta, kuningattaressa kuningatar ja kuninkaassa kuningas. Hahmot ovat omia SVG-piirroksia (`CourtFigure`, `src/ui/common.tsx`). Pakassa ei ole jokeria. Käyttäjän palautteen jälkeen hahmot piirrettiin yksityiskohtaisemmin ja peilattuina ylä- ja alapuolelle kuten oikeissa pelikorteissa (kuvioidut kaavut, kärpännahka, miekka, korut). |
 
 Tilanne 2026-11-22 ilta: peli avautuu aulaan, ja mukana ovat ruletti ja päivän pyörä (70 yksikkötestiä ja 8 selaintestiä läpi). Designista toteuttamatta: moninpelipöydät, pöytälista ja tulostaulu (vaativat palvelimen), kokoelma sekä live-jakaja (vaatii oman tai lisensoidun kuva- tai videoaineiston).
 
