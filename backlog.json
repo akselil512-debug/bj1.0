@@ -1,17 +1,20 @@
 {
   "_meta": {
     "schema_version": "1.1",
-    "generated_at": "2026-11-22T21:45:00Z",
+    "generated_at": "2026-12-04T20:01:01Z",
     "note": "Kaikki 19 storya on toteutettu ensimmäiseen testiversioon ja odottavat tuoteomistajan hyväksyntää (in_review). Koodi on repossa ja peli on julkaistu: https://akselil512-debug.github.io/bj1.0/",
     "language": "fi",
-    "git_commit": "d022e40"
+    "git_commit": "0bb0c98"
   },
   "project": {
     "name": "Saloon 21",
     "description": "Villin lännen teemainen selainblackjack, joka opettaa pelaamaan, palkitsee kehittymisestä achievementeilla ja maustaa peliä bonuksilla, pop-upeilla ja bonuspeleillä.",
     "repository": "https://github.com/akselil512-debug/bj1.0.git",
     "people": [
-      { "name": "mr 27. fiskespö", "role": "Tuoteomistaja ja pelisuunnittelija" }
+      {
+        "name": "mr 27. fiskespö",
+        "role": "Tuoteomistaja ja pelisuunnittelija"
+      }
     ],
     "organisation": null,
     "client": null,
@@ -36,14 +39,23 @@
       "personal_data": false,
       "data_classification": "Julkinen. Nimimerkki ja edistyminen vain pelaajan omalla laitteella.",
       "authentication": "Ei varsinaista kirjautumista. Nimimerkki ja 3-numeroinen koodi profiilin mukavuuslukkona.",
-      "roles": ["pelaaja"],
+      "roles": [
+        "pelaaja"
+      ],
       "secrets": "Ei tällä hetkellä. Tarvittaessa GitHub Actionsin salaisuudet ja ympäristömuuttujat, .env ei versionhallintaan.",
       "compliance": [],
       "dependency_scanning": "Dependabot ja npm audit CI:ssä"
     },
     "testing": {
-      "levels": ["unit", "e2e", "manual_acceptance"],
-      "tools": ["Vitest", "Playwright"],
+      "levels": [
+        "unit",
+        "e2e",
+        "manual_acceptance"
+      ],
+      "tools": [
+        "Vitest",
+        "Playwright"
+      ],
       "ci": "GitHub Actions, punainen testi estää mergen ja julkaisun",
       "coverage_target": null,
       "acceptance_by": "mr 27. fiskespö"
@@ -55,42 +67,84 @@
       "title": "Blackjackin ydinpeli",
       "description": "Amerikkalaisen blackjackin säännöt pelattavana pelirahalla.",
       "status": "in_review",
-      "stories": ["STORY-001", "STORY-002", "STORY-003", "STORY-004", "STORY-020"]
+      "stories": [
+        "STORY-001",
+        "STORY-002",
+        "STORY-003",
+        "STORY-004",
+        "STORY-020"
+      ]
     },
     {
       "id": "EPIC-002",
       "title": "Opettava peli",
       "description": "Peli opastaa säännöt ja neuvoo parhaan siirron perusstrategian mukaan.",
       "status": "in_review",
-      "stories": ["STORY-005", "STORY-006", "STORY-007"]
+      "stories": [
+        "STORY-005",
+        "STORY-006",
+        "STORY-007"
+      ]
     },
     {
       "id": "EPIC-003",
       "title": "Bonukset",
       "description": "Sivupanokset, erikoiskädet, pop-up-tapahtumat ja sisäkkäiset bonuspelit.",
       "status": "in_review",
-      "stories": ["STORY-008", "STORY-009", "STORY-010", "STORY-018", "STORY-019"]
+      "stories": [
+        "STORY-008",
+        "STORY-009",
+        "STORY-010",
+        "STORY-018",
+        "STORY-019"
+      ]
     },
     {
       "id": "EPIC-004",
       "title": "Kehittyminen ja profiili",
       "description": "Tasot, achievementit, profiili ja edistymisen siirto laitteelta toiselle.",
       "status": "in_review",
-      "stories": ["STORY-011", "STORY-012", "STORY-013", "STORY-014"]
+      "stories": [
+        "STORY-011",
+        "STORY-012",
+        "STORY-013",
+        "STORY-014"
+      ]
     },
     {
       "id": "EPIC-005",
       "title": "Ulkoasu ja julkaisu",
       "description": "Villin lännen käyttöliittymä puhelimelle, saavutettavuus ja automaattinen julkaisu.",
       "status": "in_review",
-      "stories": ["STORY-015", "STORY-016", "STORY-017"]
+      "stories": [
+        "STORY-015",
+        "STORY-016",
+        "STORY-017"
+      ]
     },
     {
       "id": "EPIC-006",
       "title": "Kasinolaajennus (MVP:n jälkeen)",
       "description": "Uusi kiiltävä kasinoulkoasu designluonnosten pohjalta: aula, ruletti ja päivän pyörä. Moninpeli, tulostaulu, kokoelma ja live-jakaja odottavat palvelinta ja aineistoja.",
       "status": "in_review",
-      "stories": ["STORY-021", "STORY-022", "STORY-023"]
+      "stories": [
+        "STORY-021",
+        "STORY-022",
+        "STORY-023"
+      ]
+    },
+    {
+      "id": "EPIC-007",
+      "title": "Täysi demokasino",
+      "description": "Käyttäjän 2026-12-04 määrittely: musta-kulta-violetti kasino, jossa on etusivu, slotit, pöytäpelit, pikapelit, lompakko, VIP ja tulostaulu. Vain pelirahaa, ei palvelinta. Vaihe 1 on toteutettu, vaihe 2 odottaa.",
+      "status": "in_progress",
+      "stories": [
+        "STORY-024",
+        "STORY-025",
+        "STORY-026",
+        "STORY-027",
+        "STORY-028"
+      ]
     }
   ],
   "stories": [
@@ -442,6 +496,81 @@
         "Painikkeet, paneelit ja kortit noudattavat designluonnosten metallista ja lasimaista tyyliä.",
         "Kaikki uudet näkymät läpäisevät axe-tarkistuksen WCAG 2.1 AA -säännöillä."
       ]
+    },
+    {
+      "id": "STORY-024",
+      "epic": "EPIC-007",
+      "title": "Kasinon etusivu ja pelikatalogi",
+      "as_a": "pelaaja",
+      "i_want": "etusivun, jossa on banneri, haku, kategoriat, suosikit ja pelilistat",
+      "so_that": "kasino tuntuu oikealta ja monipuoliselta",
+      "effort": "L",
+      "status": "in_review",
+      "acceptance_criteria": [
+        "Etusivulla on banneri WELCOME TO SALOON 21, haku, kategoriat sekä osiot suosituimmille ja uusille peleille, bonuksille ja laitekohtaiselle tulostaululle.",
+        "Pelin voi merkitä suosikiksi, ja suosikit näkyvät omassa osiossaan.",
+        "Alatunnisteessa on ehdot, vastuullinen pelaaminen ja yhteystiedot.",
+        "Väriteema on musta, kulta ja tummanvioletti, ja sivu läpäisee axe-tarkistuksen WCAG 2.1 AA -säännöillä."
+      ]
+    },
+    {
+      "id": "STORY-025",
+      "epic": "EPIC-007",
+      "title": "Slotit",
+      "as_a": "pelaaja",
+      "i_want": "vähintään 20 slottia eri teemoilla",
+      "so_that": "kasino tuntuu oikealta ja monipuoliselta",
+      "effort": "L",
+      "status": "in_review",
+      "acceptance_criteria": [
+        "Katalogissa on 20 slottia, joilla on oma nimi, värit ja kuvat.",
+        "Kelat ovat 5 x 3, voittolinjoja on 9 ja villi kuva korvaa muut.",
+        "Palautusprosentti on laskettu tarkasti ja testattu (94–97 %)."
+      ]
+    },
+    {
+      "id": "STORY-026",
+      "epic": "EPIC-007",
+      "title": "Pikapelit: noppa, miinat, plinko ja crash",
+      "as_a": "pelaaja",
+      "i_want": "neljä nopeaa peliä toimivalla pelimekaniikalla",
+      "so_that": "kasino tuntuu oikealta ja monipuoliselta",
+      "effort": "L",
+      "status": "in_review",
+      "acceptance_criteria": [
+        "Jokaisen pelin voitonmaksu on laskettu ja testattu (palautus enintään noin 99 %).",
+        "Jokainen päättynyt kierros muuttaa saldoa ja näkyy pelihistoriassa.",
+        "Pelit toimivat puhelimen ruudulla ilman vaakavieritystä."
+      ]
+    },
+    {
+      "id": "STORY-027",
+      "epic": "EPIC-007",
+      "title": "Lompakko, pelihistoria ja VIP-tasot",
+      "as_a": "pelaaja",
+      "i_want": "nähdä saldoni, tapahtumani ja VIP-tasoni",
+      "so_that": "kasino tuntuu oikealta ja monipuoliselta",
+      "effort": "M",
+      "status": "in_review",
+      "acceptance_criteria": [
+        "Lompakossa näkyvät saldo, 60 viimeisintä tapahtumaa ja VIP-taso.",
+        "VIP-taso määräytyy kokemuksen mukaan viidellä tasolla."
+      ]
+    },
+    {
+      "id": "STORY-028",
+      "epic": "EPIC-007",
+      "title": "Kasinon vaihe 2: loput pelit ja hallintapaneeli",
+      "as_a": "pelaaja",
+      "i_want": "baccaratin, Texas Hold'emin, videopokerin, amerikkalaisen ruletin, onnenpyörän ja hallintapaneelin",
+      "so_that": "kasino tuntuu oikealta ja monipuoliselta",
+      "effort": "L",
+      "status": "todo",
+      "acceptance_criteria": [
+        "Jokaisella uudella pelillä on laskettu ja testattu voitonmaksu.",
+        "Hallintapaneelista voi hallita tämän laitteen pelaajia ja pelien näkyvyyttä.",
+        "Yhteiset tilit ja yhteinen tulostaulu vaativat palvelimen; päätös siitä tehdään erikseen."
+      ]
     }
   ],
   "test_tickets": [
@@ -452,12 +581,36 @@
       "status": "in_progress",
       "accepted_by": null,
       "checks": [
-        { "criterion": "Peli käyttää kuutta pakkaa.", "type": "unit", "result": "pass" },
-        { "criterion": "Blackjack maksaa 3:2.", "type": "unit", "result": "pass" },
-        { "criterion": "Tasapeli palauttaa panoksen.", "type": "unit", "result": "pass" },
-        { "criterion": "Jakaja ottaa kortin 16:een asti ja jää 17:ään.", "type": "unit", "result": "pass" },
-        { "criterion": "Jakaja tarkistaa piilokortistaan blackjackin ennen pelaajan siirtoja.", "type": "unit", "result": "pass" },
-        { "criterion": "Kokonainen kierros pelattavissa iPhonen Safarissa.", "type": "manual", "result": "not_run" }
+        {
+          "criterion": "Peli käyttää kuutta pakkaa.",
+          "type": "unit",
+          "result": "pass"
+        },
+        {
+          "criterion": "Blackjack maksaa 3:2.",
+          "type": "unit",
+          "result": "pass"
+        },
+        {
+          "criterion": "Tasapeli palauttaa panoksen.",
+          "type": "unit",
+          "result": "pass"
+        },
+        {
+          "criterion": "Jakaja ottaa kortin 16:een asti ja jää 17:ään.",
+          "type": "unit",
+          "result": "pass"
+        },
+        {
+          "criterion": "Jakaja tarkistaa piilokortistaan blackjackin ennen pelaajan siirtoja.",
+          "type": "unit",
+          "result": "pass"
+        },
+        {
+          "criterion": "Kokonainen kierros pelattavissa iPhonen Safarissa.",
+          "type": "manual",
+          "result": "not_run"
+        }
       ]
     }
   ]
