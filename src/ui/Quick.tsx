@@ -4,7 +4,7 @@ import {
   PLINKO_ROWS, PlinkoRisk, rollDice,
 } from '../game/casino';
 import { applyCasino, Profile, Update } from '../game/progress';
-import { money } from './common';
+import { money, t } from './i18n';
 
 interface GameProps {
   profile: Profile;
@@ -54,25 +54,25 @@ export function Dice({ profile, onUpdate }: GameProps) {
 
   return (
     <div className="page game">
-      <h1>Noppa</h1>
+      <h1>{t('Noppa')}</h1>
       <div className="panel dice-board">
         <div className="dice-track" aria-hidden="true">
           <span className="dice-zone" style={{ width: `${target}%` }} />
           {last && <span className={last.win ? 'dice-mark win' : 'dice-mark'} style={{ left: `${last.roll}%` }} />}
         </div>
         <p className={`result-line ${last ? (last.win ? 'won' : 'lost') : ''}`} aria-live="polite">
-          {last ? `Heitto ${last.roll.toFixed(2).replace('.', ',')} · ${last.win ? `voitit ${money(last.payout)}` : 'ei voittoa'}` : 'Voitat, kun heitto jää rajan alle'}
+          {last ? (last.win ? t('Heitto {0} · voitit {1}', last.roll.toFixed(2).replace('.', ','), money(last.payout)) : t('Heitto {0} · ei voittoa', last.roll.toFixed(2).replace('.', ','))) : t('Voitat, kun heitto jää rajan alle')}
         </p>
-        <label htmlFor="dice-target">Voittoraja: alle {target}</label>
+        <label htmlFor="dice-target">{t('Voittoraja: alle {0}', target)}</label>
         <input id="dice-target" type="range" min={DICE_MIN} max={DICE_MAX} value={target} onChange={(e) => setTarget(Number(e.target.value))} />
         <dl className="stats">
-          <div><dt>Voiton todennäköisyys</dt><dd>{target} %</dd></div>
-          <div><dt>Kerroin</dt><dd>{times(multiplier)}</dd></div>
-          <div><dt>Voitto tällä panoksella</dt><dd>{money(Math.floor(stake * multiplier))}</dd></div>
+          <div><dt>{t('Voiton todennäköisyys')}</dt><dd>{target} %</dd></div>
+          <div><dt>{t('Kerroin')}</dt><dd>{times(multiplier)}</dd></div>
+          <div><dt>{t('Voitto tällä panoksella')}</dt><dd>{money(Math.floor(stake * multiplier))}</dd></div>
         </dl>
       </div>
-      <Stake label="Panos" options={STAKES} value={stake} onChange={setStake} balance={profile.balance} />
-      <button className="btn primary big wide" onClick={roll} disabled={stake > profile.balance}>Heitä noppaa</button>
+      <Stake label={t('Panos')} options={STAKES} value={stake} onChange={setStake} balance={profile.balance} />
+      <button className="btn primary big wide" onClick={roll} disabled={stake > profile.balance}>{t('Heitä noppaa')}</button>
     </div>
   );
 }
@@ -112,18 +112,18 @@ export function Mines({ profile, onUpdate }: GameProps) {
 
   return (
     <div className="page game">
-      <h1>Miinat</h1>
+      <h1>{t('Miinat')}</h1>
       <div className="mine-grid">
         {Array.from({ length: MINE_SQUARES }, (_, i) => {
           const opened = game?.open.includes(i) ?? false;
           const mine = game?.mines.has(i) ?? false;
           const shown = opened || (game !== null && game.over !== null);
-          const state = !shown ? 'suljettu' : mine ? 'miina' : 'turvallinen';
+          const state = t(!shown ? t('suljettu') : mine ? t('miina') : 'turvallinen');
           return (
             <button
               key={i}
               className={`mine-cell ${shown ? (mine ? 'boom' : 'safe') : ''} ${shown && !opened ? 'dim' : ''}`}
-              aria-label={`Ruutu ${i + 1}, ${state}`}
+              aria-label={t('Ruutu {0}, {1}', i + 1, state)}
               disabled={!playing || opened}
               onClick={() => pick(i)}
             >
@@ -134,22 +134,22 @@ export function Mines({ profile, onUpdate }: GameProps) {
       </div>
       <p className={`result-line ${game?.over === 'cashed' ? 'won' : game?.over === 'boom' ? 'lost' : ''}`} aria-live="polite">
         {!game
-          ? 'Avaa ruutuja ja nosta voitto ennen miinaa'
+          ? t('Avaa ruutuja ja nosta voitto ennen miinaa')
           : game.over === 'boom'
-            ? 'Osuit miinaan'
+            ? t('Osuit miinaan')
             : game.over === 'cashed'
-              ? `Nostit ${money(game.payout)}`
-              : `Kerroin ${times(multiplier)} · seuraava ${times(minesMultiplier(game.mines.size, game.open.length + 1))}`}
+              ? t('Nostit {0}', money(game.payout))
+              : t('Kerroin {0} · seuraava {1}', times(multiplier), times(minesMultiplier(game.mines.size, game.open.length + 1)))}
       </p>
       {playing ? (
         <button className="btn primary big wide" onClick={() => game && finish(game, 'cashed')} disabled={game.open.length === 0}>
-          Nosta {money(Math.floor(stake * multiplier))}
+          {t('Nosta {0}', money(Math.floor(stake * multiplier)))}
         </button>
       ) : (
         <>
-          <Stake label="Panos" options={STAKES} value={stake} onChange={setStake} balance={profile.balance} />
-          <Stake label="Miinojen määrä" options={[1, 3, 5, 10]} value={count} onChange={setCount} balance={Infinity} />
-          <button className="btn primary big wide" onClick={start} disabled={stake > profile.balance}>Aloita kierros</button>
+          <Stake label={t('Panos')} options={STAKES} value={stake} onChange={setStake} balance={profile.balance} />
+          <Stake label={t('Miinojen määrä')} options={[1, 3, 5, 10]} value={count} onChange={setCount} balance={Infinity} />
+          <button className="btn primary big wide" onClick={start} disabled={stake > profile.balance}>{t('Aloita kierros')}</button>
         </>
       )}
     </div>
@@ -202,7 +202,7 @@ export function Plinko({ profile, onUpdate }: GameProps) {
     <div className="page game">
       <h1>Plinko</h1>
       <div className="panel plinko">
-        <svg viewBox={`-4 0 ${BOARD_W + 8} ${PLINKO_ROWS * ROW_H + 16}`} role="img" aria-label="Plinko-lauta">
+        <svg viewBox={`-4 0 ${BOARD_W + 8} ${PLINKO_ROWS * ROW_H + 16}`} role="img" aria-label={t('Plinko-lauta')}>
           {Array.from({ length: PLINKO_ROWS }, (_, r) =>
             Array.from({ length: r + 3 }, (_, j) => (
               <circle key={`${r}-${j}`} className="peg" cx={BOARD_W / 2 + (j - (r + 2) / 2) * SLOT_W} cy={16 + r * ROW_H} r="2" />
@@ -219,20 +219,20 @@ export function Plinko({ profile, onUpdate }: GameProps) {
         </div>
       </div>
       <p className={`result-line ${payout === null ? '' : payout >= stake ? 'won' : 'lost'}`} aria-live="polite">
-        {falling ? 'Kuula putoaa…' : payout === null ? 'Pudota kuula ja katso mihin se osuu' : `Kerroin ${times(PLINKO[risk][ball!.slot])} · sait ${money(payout)}`}
+        {falling ? t('Kuula putoaa…') : payout === null ? t('Pudota kuula ja katso mihin se osuu') : t('Kerroin {0} · sait {1}', times(PLINKO[risk][ball!.slot]), money(payout))}
       </p>
-      <Stake label="Panos" options={STAKES} value={stake} onChange={setStake} disabled={falling} balance={profile.balance} />
-      <div className="stake" role="group" aria-label="Riskitaso">
-        <span className="stake-label">Riskitaso</span>
+      <Stake label={t('Panos')} options={STAKES} value={stake} onChange={setStake} disabled={falling} balance={profile.balance} />
+      <div className="stake" role="group" aria-label={t('Riskitaso')}>
+        <span className="stake-label">{t('Riskitaso')}</span>
         <div className="stake-options">
           {RISKS.map(([id, label]) => (
             <button key={id} className={risk === id ? 'stake-btn active' : 'stake-btn'} aria-pressed={risk === id} disabled={falling} onClick={() => setRisk(id)}>
-              {label}
+              {t(label)}
             </button>
           ))}
         </div>
       </div>
-      <button className="btn primary big wide" onClick={drop} disabled={falling || stake > profile.balance}>Pudota kuula</button>
+      <button className="btn primary big wide" onClick={drop} disabled={falling || stake > profile.balance}>{t('Pudota kuula')}</button>
     </div>
   );
 }
@@ -289,29 +289,29 @@ export function Crash({ profile, onUpdate }: GameProps) {
         <span className="crash-value" role="status">{times(shown)}</span>
       </div>
       <p className={`result-line ${phase === 'cashed' ? 'won' : phase === 'crashed' ? 'lost' : ''}`} aria-live="polite">
-        {phase === 'idle' && 'Kerroin nousee, kunnes se romahtaa'}
-        {phase === 'run' && `Nyt nostettavissa ${money(Math.floor(stake * shown))}`}
-        {phase === 'cashed' && `Nostit kertoimella ${times(shown)} ja sait ${money(payout)}`}
-        {phase === 'crashed' && `Romahti kertoimella ${times(shown)}`}
+        {phase === 'idle' && t('Kerroin nousee, kunnes se romahtaa')}
+        {phase === 'run' && t('Nyt nostettavissa {0}', money(Math.floor(stake * shown)))}
+        {phase === 'cashed' && t('Nostit kertoimella {0} ja sait {1}', times(shown), money(payout))}
+        {phase === 'crashed' && t('Romahti kertoimella {0}', times(shown))}
       </p>
       {phase === 'run' ? (
         <button className="btn primary big wide" onClick={() => run.current && end(run.current.current, true)}>
-          Nosta voitto
+          {t('Nosta voitto')}
         </button>
       ) : (
         <>
-          <Stake label="Panos" options={STAKES} value={stake} onChange={setStake} balance={profile.balance} />
-          <div className="stake" role="group" aria-label="Automaattinen nosto">
-            <span className="stake-label">Automaattinen nosto</span>
+          <Stake label={t('Panos')} options={STAKES} value={stake} onChange={setStake} balance={profile.balance} />
+          <div className="stake" role="group" aria-label={t('Automaattinen nosto')}>
+            <span className="stake-label">{t('Automaattinen nosto')}</span>
             <div className="stake-options">
               {AUTO.map((a) => (
                 <button key={a} className={auto === a ? 'stake-btn active' : 'stake-btn'} aria-pressed={auto === a} onClick={() => setAuto(a)}>
-                  {a === 0 ? 'Ei' : times(a)}
+                  {a === 0 ? t('Ei') : times(a)}
                 </button>
               ))}
             </div>
           </div>
-          <button className="btn primary big wide" onClick={start} disabled={stake > profile.balance}>Aloita nousu</button>
+          <button className="btn primary big wide" onClick={start} disabled={stake > profile.balance}>{t('Aloita nousu')}</button>
         </>
       )}
     </div>

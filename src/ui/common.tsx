@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef } from 'react';
 import { Card, cardLabel, isBlack, rankShort, SUIT_SYMBOLS } from '../game/cards';
 
-export const money = (n: number) => `${Math.round(n).toLocaleString('fi-FI')} $`;
+export { money } from './i18n';
 export const percent = (x: number, digits = 0) => `${(x * 100).toFixed(digits).replace('.', ',')} %`;
 
 /** Pip positions as [x %, y %, upside down] for the number cards, laid out like a real deck. */

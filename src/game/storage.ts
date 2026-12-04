@@ -87,7 +87,12 @@ function normalize(raw: any): Profile | null {
     xp: raw.xp,
     stats,
     achievements,
-    settings: { hints: raw.settings?.hints !== false, calm: raw.settings?.calm === true },
+    settings: {
+      hints: raw.settings?.hints !== false,
+      calm: raw.settings?.calm === true,
+      lang: typeof raw.settings?.lang === 'string' && /^[a-z]{2}$/.test(raw.settings.lang) ? raw.settings.lang : 'fi',
+      currency: typeof raw.settings?.currency === 'string' && /^[A-Z]{3}$/.test(raw.settings.currency) ? raw.settings.currency : 'USD',
+    },
     tutorialDone: raw.tutorialDone === true,
     daily:
       raw.daily && /^\d{4}-\d{2}-\d{2}$/.test(raw.daily.lastSpin) && isCount(raw.daily.streak) && raw.daily.streak <= 7

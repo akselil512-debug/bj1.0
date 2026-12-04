@@ -125,3 +125,42 @@ describe('profile updates for casino games', () => {
     expect(vipFor(10 ** 9).name).toBe(VIP_TIERS[VIP_TIERS.length - 1].name);
   });
 });
+
+import { currencyCodes, LANGS, money, setLocale, t } from '../src/ui/i18n';
+
+describe('language and currency', () => {
+  it('keeps Finnish as the default and falls back to it for unknown text', () => {
+    setLocale('fi', 'USD');
+    expect(t('Lompakko')).toBe('Lompakko');
+    expect(t('Tuntematon teksti')).toBe('Tuntematon teksti');
+  });
+  it('translates into every offered language and fills in values', () => {
+    expect(LANGS.map((l) => l.id)).toEqual(['fi', 'en', 'sv', 'et', 'no']);
+    const wallet = { en: 'Wallet', sv: 'Plånbok', et: 'Rahakott', no: 'Lommebok' } as const;
+    for (const [lang, word] of Object.entries(wallet)) {
+      setLocale(lang as keyof typeof wallet, 'USD');
+      expect(t('Lompakko')).toBe(word);
+    }
+    setLocale('en', 'USD');
+    expect(t('Löytyi {0} peliä', 3)).toBe('3 games found');
+    setLocale('sv', 'USD');
+    expect(t('Kultakuume')).toBe('Gold Rush'); // falls back to English
+    setLocale('fi', 'USD');
+  });
+  it('changes only the money sign, never the amount', () => {
+    setLocale('fi', 'USD');
+    expect(money(100000).replace(/\s/g, ' ')).toBe('100 000 $');
+    setLocale('fi', 'EUR');
+    expect(money(100000).replace(/\s/g, ' ')).toBe('100 000 €');
+    setLocale('fi', 'SEK');
+    expect(money(2500)).not.toContain('$'); // the exact sign (kr or SEK) depends on the browser's locale data
+    expect(money(2500).replace(/\D/g, '')).toBe('2500');
+    setLocale('fi', 'USD');
+  });
+  it('offers the common currencies first and many more after them', () => {
+    const codes = currencyCodes();
+    expect(codes.slice(0, 4)).toEqual(['USD', 'EUR', 'SEK', 'NOK']);
+    expect(codes.length).toBeGreaterThan(100);
+    expect(new Set(codes).size).toBe(codes.length);
+  });
+});

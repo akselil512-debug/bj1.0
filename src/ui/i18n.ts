@@ -1,0 +1,208 @@
+// Language and currency for the interface. Finnish is the source language: the Finnish text is the key.
+// A missing translation falls back to English and then to Finnish.
+
+export const LANGS = [
+  { id: 'fi', flag: '🇫🇮', name: 'Suomi' },
+  { id: 'en', flag: '🇬🇧', name: 'English' },
+  { id: 'sv', flag: '🇸🇪', name: 'Svenska' },
+  { id: 'et', flag: '🇪🇪', name: 'Eesti' },
+  { id: 'no', flag: '🇳🇴', name: 'Norsk' },
+] as const;
+export type Lang = (typeof LANGS)[number]['id'];
+export const isLang = (x: unknown): x is Lang => LANGS.some((l) => l.id === x);
+
+let lang: Lang = 'fi';
+let currency = 'USD';
+
+/** Called by the app shell before it renders, so every screen uses the player's choices. */
+export function setLocale(nextLang: Lang, nextCurrency: string) {
+  lang = nextLang;
+  currency = nextCurrency;
+}
+
+/** Every currency code the browser knows, with the common ones first. */
+export function currencyCodes(): string[] {
+  const common = ['USD', 'EUR', 'SEK', 'NOK', 'DKK', 'GBP'];
+  let all: string[] = [];
+  try {
+    all = (Intl as unknown as { supportedValuesOf(key: string): string[] }).supportedValuesOf('currency');
+  } catch {
+    all = ['CHF', 'JPY', 'CAD', 'AUD', 'PLN', 'CZK', 'INR', 'CNY', 'BRL', 'MXN', 'TRY', 'ZAR'];
+  }
+  return [...common, ...all.filter((c) => !common.includes(c))];
+}
+
+export function currencyName(code: string): string {
+  try {
+    return new Intl.DisplayNames([lang === 'no' ? 'nb' : lang], { type: 'currency' }).of(code) ?? code;
+  } catch {
+    return code;
+  }
+}
+
+/** Play money in the chosen currency. The currency only changes the sign; amounts are not converted. */
+export function money(n: number): string {
+  const amount = Math.round(n);
+  if (currency === 'USD') return `${amount.toLocaleString('fi-FI')} $`;
+  try {
+    return new Intl.NumberFormat('fi-FI', { style: 'currency', currency, currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(amount);
+  } catch {
+    return `${amount.toLocaleString('fi-FI')} ${currency}`;
+  }
+}
+
+// Rows are [Finnish, English, Swedish, Estonian, Norwegian].
+const ROWS: string[][] = [
+  ['Aula', 'Lobby', 'Lobby', 'Fuajee', 'Lobby'],
+  ['Ruletti', 'Roulette', 'Roulette', 'Rulett', 'Rulett'],
+  ['Pyörä', 'Wheel', 'Hjul', 'Ratas', 'Hjul'],
+  ['Profiili', 'Profile', 'Profil', 'Profiil', 'Profil'],
+  ['Tiedot', 'Details', 'Uppgifter', 'Andmed', 'Detaljer'],
+  ['Lompakko', 'Wallet', 'Plånbok', 'Rahakott', 'Lommebok'],
+  ['Säännöt', 'Rules', 'Regler', 'Reeglid', 'Regler'],
+  ['Asetukset', 'Settings', 'Inställningar', 'Seaded', 'Innstillinger'],
+  ['taso', 'level', 'nivå', 'tase', 'nivå'],
+  ['Kieli', 'Language', 'Språk', 'Keel', 'Språk'],
+  ['Valuutta', 'Currency', 'Valuta', 'Valuuta', 'Valuta'],
+  ['Valuutta vaihtaa vain rahan merkin. Summia ei muunneta, koska kyse on pelirahasta.', 'The currency only changes the money sign. Amounts are not converted, because this is play money.', 'Valutan ändrar bara valutatecknet. Beloppen räknas inte om, eftersom det är låtsaspengar.', 'Valuuta muudab ainult rahamärki. Summasid ei teisendata, sest see on mänguraha.', 'Valutaen endrer bare valutategnet. Beløpene regnes ikke om, fordi dette er lekepenger.'],
+  // Home
+  ['Demokasino · vain pelirahaa', 'Demo casino · play money only', 'Democasino · bara låtsaspengar', 'Demokasiino · ainult mänguraha', 'Demokasino · bare lekepenger'],
+  ['Slotit, pöytäpelit ja pikapelit yhdessä paikassa.', 'Slots, table games and quick games in one place.', 'Slots, bordsspel och snabbspel på ett ställe.', 'Slotid, lauamängud ja kiirmängud ühes kohas.', 'Spilleautomater, bordspill og hurtigspill på ett sted.'],
+  ['Istu pöytään', 'Take a seat', 'Sätt dig vid bordet', 'Istu lauda', 'Sett deg ved bordet'],
+  ['Hae päivän bonus', 'Get the daily bonus', 'Hämta dagens bonus', 'Võta päevaboonus', 'Hent dagens bonus'],
+  ['Pyöräytetty tänään', 'Spun today', 'Snurrat i dag', 'Täna keerutatud', 'Spunnet i dag'],
+  ['Hae peliä', 'Search games', 'Sök spel', 'Otsi mängu', 'Søk etter spill'],
+  ['Esimerkiksi Plinko', 'For example Plinko', 'Till exempel Plinko', 'Näiteks Plinko', 'For eksempel Plinko'],
+  ['Pelikategoriat', 'Game categories', 'Spelkategorier', 'Mängukategooriad', 'Spillkategorier'],
+  ['Kaikki', 'All', 'Alla', 'Kõik', 'Alle'],
+  ['Slotit', 'Slots', 'Slots', 'Slotid', 'Automater'],
+  ['Pöytäpelit', 'Table games', 'Bordsspel', 'Lauamängud', 'Bordspill'],
+  ['Pikapelit', 'Quick games', 'Snabbspel', 'Kiirmängud', 'Hurtigspill'],
+  ['Bonukset', 'Bonuses', 'Bonusar', 'Boonused', 'Bonuser'],
+  ['Suosittu', 'Popular', 'Populär', 'Populaarne', 'Populær'],
+  ['Uusi', 'New', 'Ny', 'Uus', 'Ny'],
+  ['Löytyi {0} peliä', '{0} games found', '{0} spel hittades', 'Leiti {0} mängu', 'Fant {0} spill'],
+  ['Ei osumia', 'No matches', 'Inga träffar', 'Tulemusi pole', 'Ingen treff'],
+  ['Suosikkisi', 'Your favourites', 'Dina favoriter', 'Sinu lemmikud', 'Dine favoritter'],
+  ['Suosituimmat pelit', 'Most popular games', 'Populäraste spelen', 'Populaarseimad mängud', 'Mest populære spill'],
+  ['Uudet pelit', 'New games', 'Nya spel', 'Uued mängud', 'Nye spill'],
+  ['Kaikki pelit', 'All games', 'Alla spel', 'Kõik mängud', 'Alle spill'],
+  ['Tulostaulu', 'Leaderboard', 'Topplista', 'Edetabel', 'Toppliste'],
+  ['Päivän pyörä antaa ilmaisen pyöräytyksen kerran päivässä, ja seitsemän päivän putki tuplaa palkinnon. VIP-tasosi on', 'The daily wheel gives one free spin a day, and a seven-day streak doubles the prize. Your VIP level is', 'Dagens hjul ger ett gratissnurr om dagen, och sju dagar i rad dubblar vinsten. Din VIP-nivå är', 'Päevaratas annab ühe tasuta keerutuse päevas ja seitsmepäevane seeria kahekordistab auhinna. Sinu VIP-tase on', 'Dagens hjul gir ett gratisspinn om dagen, og sju dager på rad dobler premien. VIP-nivået ditt er'],
+  ['Pyöräytä päivän pyörää', 'Spin the daily wheel', 'Snurra dagens hjul', 'Keeruta päevaratast', 'Spinn dagens hjul'],
+  ['Katso päiväputki', 'See your streak', 'Se din svit', 'Vaata oma seeriat', 'Se rekken din'],
+  ['Tämän laitteen pelaajat saldon mukaan. Yhteinen tulostaulu vaatii palvelimen, jota pelissä ei vielä ole.', 'Players on this device by balance. A shared leaderboard needs a server, which the game does not have yet.', 'Spelare på den här enheten efter saldo. En gemensam topplista kräver en server, som spelet inte har ännu.', 'Selle seadme mängijad saldo järgi. Ühine edetabel vajab serverit, mida mängul veel pole.', 'Spillere på denne enheten etter saldo. En felles toppliste krever en server, som spillet ikke har ennå.'],
+  ['Poista suosikeista: {0}', 'Remove from favourites: {0}', 'Ta bort från favoriter: {0}', 'Eemalda lemmikutest: {0}', 'Fjern fra favoritter: {0}'],
+  ['Lisää suosikkeihin: {0}', 'Add to favourites: {0}', 'Lägg till i favoriter: {0}', 'Lisa lemmikutesse: {0}', 'Legg til i favoritter: {0}'],
+  ['Ehdot.', 'Terms.', 'Villkor.', 'Tingimused.', 'Vilkår.'],
+  ['Tämä on demopeli. Pelissä käytetään vain pelirahaa, jolla ei ole rahallista arvoa eikä sitä voi vaihtaa rahaksi tai palkinnoiksi.', 'This is a demo game. It uses play money only, which has no monetary value and cannot be exchanged for money or prizes.', 'Det här är ett demospel. Det använder bara låtsaspengar, som saknar värde och inte kan bytas mot pengar eller priser.', 'See on demomäng. Kasutatakse ainult mänguraha, millel pole rahalist väärtust ja mida ei saa vahetada raha ega auhindade vastu.', 'Dette er et demospill. Det bruker bare lekepenger, som ikke har noen verdi og ikke kan byttes mot penger eller premier.'],
+  ['Vastuullinen pelaaminen.', 'Responsible gaming.', 'Ansvarsfullt spelande.', 'Vastutustundlik mängimine.', 'Ansvarlig spilling.'],
+  ['Pelaa huvin vuoksi ja pidä taukoja.', 'Play for fun and take breaks.', 'Spela för nöjes skull och ta pauser.', 'Mängi lõbu pärast ja tee pause.', 'Spill for moro skyld og ta pauser.'],
+  ['Yhteystiedot.', 'Contact.', 'Kontakt.', 'Kontakt.', 'Kontakt.'],
+  ['Yhteystietoja ei ole vielä lisätty.', 'Contact details have not been added yet.', 'Kontaktuppgifter har inte lagts till ännu.', 'Kontaktandmeid pole veel lisatud.', 'Kontaktopplysninger er ikke lagt til ennå.'],
+  // Catalogue
+  ['Miinat', 'Mines', 'Minor', 'Miinid', 'Miner'],
+  ['Noppa', 'Dice', 'Tärning', 'Täring', 'Terning'],
+  ['Päivän pyörä', 'Daily wheel', 'Dagens hjul', 'Päevaratas', 'Dagens hjul'],
+  ['Amerikkalainen ruletti', 'American roulette', 'Amerikansk roulette', 'Ameerika rulett', 'Amerikansk rulett'],
+  ['Videopokeri', 'Video poker', 'Videopoker', 'Videopokker', 'Videopoker'],
+  ['Onnenpyörä', 'Wheel of fortune', 'Lyckohjul', 'Õnneratas', 'Lykkehjul'],
+  ['1–5 kättä, opastus', '1–5 hands, with coaching', '1–5 händer, med guide', '1–5 kätt, juhendiga', '1–5 hender, med veiledning'],
+  ['Eurooppalainen, 0–36', 'European, 0–36', 'Europeisk, 0–36', 'Euroopa, 0–36', 'Europeisk, 0–36'],
+  ['Nosta ennen romahdusta', 'Cash out before the crash', 'Ta ut före kraschen', 'Võta välja enne krahhi', 'Ta ut før krasjet'],
+  ['Kuula ja kertoimet', 'A ball and multipliers', 'En kula och multiplikatorer', 'Kuul ja kordajad', 'En kule og multiplikatorer'],
+  ['Vältä miinat, nosta voitto', 'Avoid the mines, cash out', 'Undvik minorna, ta ut vinsten', 'Väldi miine, võta võit', 'Unngå minene, ta ut gevinsten'],
+  ['Valitse oma voittoraja', 'Pick your own win line', 'Välj din egen vinstgräns', 'Vali oma võidupiir', 'Velg din egen vinnergrense'],
+  ['Ilmainen päiväbonus', 'Free daily bonus', 'Gratis dagsbonus', 'Tasuta päevaboonus', 'Gratis dagsbonus'],
+  ['Slotti, 9 voittolinjaa', 'Slot, 9 paylines', 'Slot, 9 vinstlinjer', 'Slot, 9 võiduliini', 'Automat, 9 vinnerlinjer'],
+  ['Tulossa', 'Coming soon', 'Kommer snart', 'Tulekul', 'Kommer snart'],
+  ['Saldon täyttö', 'Balance refill', 'Påfyllning av saldo', 'Saldo täitmine', 'Påfyll av saldo'],
+  ['Tapahtumabonus', 'Event bonus', 'Händelsebonus', 'Sündmuseboonus', 'Hendelsesbonus'],
+  ['Bonuspeli', 'Bonus game', 'Bonusspel', 'Boonusmäng', 'Bonusspill'],
+  ['Kultakuume', 'Gold Rush'], ['Faaraon aarre', "Pharaoh's Treasure"], ['Viikinkien saalis', 'Viking Loot'], ['Viidakon kuningas', 'Jungle King'],
+  ['Tähtien takana', 'Beyond the Stars'], ['Hedelmäkori', 'Fruit Basket'], ['Merirosvojen lahti', "Pirates' Cove"], ['Lohikäärmeen luola', "Dragon's Lair"],
+  ['Karkkimaa', 'Candy Land'], ['Noidan yö', "Witch's Night"], ['Savannin ilta', 'Savannah Sunset'], ['Jäinen pohjola', 'Frozen North'],
+  ['Rock-ilta', 'Rock Night'], ['Ritarien turnajaiset', "Knights' Tournament"], ['Neonyö', 'Neon Night'], ['Onnen puutarha', 'Lucky Garden'],
+  ['Dinojen laakso', 'Dino Valley'], ['Samurain tie', 'Way of the Samurai'], ['Suuri sirkus', 'Grand Circus'],
+  // Slots
+  ['Kelat pyörivät', 'The reels are spinning', 'Hjulen snurrar', 'Rullid keerlevad', 'Hjulene spinner'],
+  ['Kelat', 'Reels', 'Hjul', 'Rullid', 'Hjul'],
+  ['Pyörii…', 'Spinning…', 'Snurrar…', 'Keerleb…', 'Spinner…'],
+  ['Voitit {0} ({1} linjaa)', 'You won {0} ({1} lines)', 'Du vann {0} ({1} linjer)', 'Võitsid {0} ({1} liini)', 'Du vant {0} ({1} linjer)'],
+  ['Ei voittoa tällä kertaa', 'No win this time', 'Ingen vinst den här gången', 'Seekord võitu ei tulnud', 'Ingen gevinst denne gangen'],
+  ['Valitse panos ja pyöräytä', 'Pick a bet and spin', 'Välj insats och snurra', 'Vali panus ja keeruta', 'Velg innsats og spinn'],
+  ['Panos per pyöräytys', 'Bet per spin', 'Insats per snurr', 'Panus keerutuse kohta', 'Innsats per spinn'],
+  ['Pyöräytä kelat', 'Spin the reels', 'Snurra hjulen', 'Keeruta rulle', 'Spinn hjulene'],
+  ['Voittotaulukko', 'Paytable', 'Vinsttabell', 'Võidutabel', 'Gevinsttabell'],
+  ['Yhdeksän voittolinjaa, linjapanos {0}. Voitto maksetaan vasemmalta alkaen kolmesta, neljästä tai viidestä samasta kuvasta. {1} korvaa minkä tahansa kuvan.', 'Nine paylines, line bet {0}. A win pays from the left for three, four or five of the same symbol. {1} stands in for any symbol.', 'Nio vinstlinjer, linjeinsats {0}. Vinst betalas från vänster för tre, fyra eller fem likadana symboler. {1} ersätter vilken symbol som helst.', 'Üheksa võiduliini, liinipanus {0}. Võit makstakse vasakult kolme, nelja või viie sama sümboli eest. {1} asendab mis tahes sümbolit.', 'Ni vinnerlinjer, linjeinnsats {0}. Gevinst betales fra venstre for tre, fire eller fem like symboler. {1} erstatter hvilket som helst symbol.'],
+  ['Kuva', 'Symbol', 'Symbol', 'Sümbol', 'Symbol'],
+  // Quick games
+  ['Panos', 'Bet', 'Insats', 'Panus', 'Innsats'],
+  ['Heitä noppaa', 'Roll the dice', 'Kasta tärningen', 'Veereta täringut', 'Kast terningen'],
+  ['Voitat, kun heitto jää rajan alle', 'You win when the roll lands under the line', 'Du vinner när kastet hamnar under gränsen', 'Võidad, kui vise jääb piirist alla', 'Du vinner når kastet havner under grensen'],
+  ['Heitto {0} · voitit {1}', 'Roll {0} · you won {1}', 'Kast {0} · du vann {1}', 'Vise {0} · võitsid {1}', 'Kast {0} · du vant {1}'],
+  ['Heitto {0} · ei voittoa', 'Roll {0} · no win', 'Kast {0} · ingen vinst', 'Vise {0} · võitu pole', 'Kast {0} · ingen gevinst'],
+  ['Voittoraja: alle {0}', 'Win line: under {0}', 'Vinstgräns: under {0}', 'Võidupiir: alla {0}', 'Vinnergrense: under {0}'],
+  ['Voiton todennäköisyys', 'Chance to win', 'Vinstchans', 'Võidu tõenäosus', 'Vinnersjanse'],
+  ['Kerroin', 'Multiplier', 'Multiplikator', 'Kordaja', 'Multiplikator'],
+  ['Voitto tällä panoksella', 'Win with this bet', 'Vinst med den här insatsen', 'Võit selle panusega', 'Gevinst med denne innsatsen'],
+  ['Avaa ruutuja ja nosta voitto ennen miinaa', 'Open squares and cash out before a mine', 'Öppna rutor och ta ut vinsten före en mina', 'Ava ruute ja võta võit välja enne miini', 'Åpne ruter og ta ut gevinsten før en mine'],
+  ['Osuit miinaan', 'You hit a mine', 'Du träffade en mina', 'Tabasid miini', 'Du traff en mine'],
+  ['Nostit {0}', 'You cashed out {0}', 'Du tog ut {0}', 'Võtsid välja {0}', 'Du tok ut {0}'],
+  ['Kerroin {0} · seuraava {1}', 'Multiplier {0} · next {1}', 'Multiplikator {0} · nästa {1}', 'Kordaja {0} · järgmine {1}', 'Multiplikator {0} · neste {1}'],
+  ['Nosta {0}', 'Cash out {0}', 'Ta ut {0}', 'Võta välja {0}', 'Ta ut {0}'],
+  ['Miinojen määrä', 'Number of mines', 'Antal minor', 'Miinide arv', 'Antall miner'],
+  ['Aloita kierros', 'Start the round', 'Starta rundan', 'Alusta vooru', 'Start runden'],
+  ['Ruutu {0}, {1}', 'Square {0}, {1}', 'Ruta {0}, {1}', 'Ruut {0}, {1}', 'Rute {0}, {1}'],
+  ['suljettu', 'closed', 'stängd', 'suletud', 'lukket'],
+  ['miina', 'mine', 'mina', 'miin', 'mine'],
+  ['turvallinen', 'safe', 'säker', 'ohutu', 'trygg'],
+  ['Kuula putoaa…', 'The ball is falling…', 'Kulan faller…', 'Kuul kukub…', 'Kula faller…'],
+  ['Pudota kuula ja katso mihin se osuu', 'Drop the ball and see where it lands', 'Släpp kulan och se var den landar', 'Lase kuul alla ja vaata, kuhu see maandub', 'Slipp kula og se hvor den lander'],
+  ['Kerroin {0} · sait {1}', 'Multiplier {0} · you got {1}', 'Multiplikator {0} · du fick {1}', 'Kordaja {0} · said {1}', 'Multiplikator {0} · du fikk {1}'],
+  ['Riskitaso', 'Risk level', 'Risknivå', 'Riskitase', 'Risikonivå'],
+  ['Matala', 'Low', 'Låg', 'Madal', 'Lav'],
+  ['Keski', 'Medium', 'Medel', 'Keskmine', 'Middels'],
+  ['Korkea', 'High', 'Hög', 'Kõrge', 'Høy'],
+  ['Pudota kuula', 'Drop the ball', 'Släpp kulan', 'Lase kuul alla', 'Slipp kula'],
+  ['Plinko-lauta', 'Plinko board', 'Plinkobräde', 'Plinko laud', 'Plinkobrett'],
+  ['Kerroin nousee, kunnes se romahtaa', 'The multiplier climbs until it crashes', 'Multiplikatorn stiger tills den kraschar', 'Kordaja tõuseb, kuni see kukub', 'Multiplikatoren stiger til den krasjer'],
+  ['Nyt nostettavissa {0}', 'Cash out now for {0}', 'Ta ut nu: {0}', 'Praegu saad välja võtta {0}', 'Ta ut nå: {0}'],
+  ['Nostit kertoimella {0} ja sait {1}', 'You cashed out at {0} and got {1}', 'Du tog ut vid {0} och fick {1}', 'Võtsid välja kordajaga {0} ja said {1}', 'Du tok ut på {0} og fikk {1}'],
+  ['Romahti kertoimella {0}', 'Crashed at {0}', 'Kraschade vid {0}', 'Kukkus kordajal {0}', 'Krasjet på {0}'],
+  ['Nosta voitto', 'Cash out', 'Ta ut vinsten', 'Võta võit välja', 'Ta ut gevinsten'],
+  ['Automaattinen nosto', 'Auto cash-out', 'Automatiskt uttag', 'Automaatne väljavõtt', 'Automatisk uttak'],
+  ['Ei', 'Off', 'Av', 'Väljas', 'Av'],
+  ['Aloita nousu', 'Start the climb', 'Starta stigningen', 'Alusta tõusu', 'Start stigningen'],
+  // Wallet
+  ['Saldo', 'Balance', 'Saldo', 'Saldo', 'Saldo'],
+  ['Suurin saldo', 'Highest balance', 'Högsta saldo', 'Suurim saldo', 'Høyeste saldo'],
+  ['Suurin yksittäinen voitto', 'Biggest single win', 'Största enskilda vinst', 'Suurim üksikvõit', 'Største enkeltgevinst'],
+  ['Saldo on pelirahaa. Sitä ei voi tallettaa, nostaa eikä vaihtaa rahaksi.', 'The balance is play money. It cannot be deposited, withdrawn or exchanged for money.', 'Saldot är låtsaspengar. Det går inte att sätta in, ta ut eller växla till pengar.', 'Saldo on mänguraha. Seda ei saa sisse maksta, välja võtta ega raha vastu vahetada.', 'Saldoen er lekepenger. Den kan ikke settes inn, tas ut eller veksles til penger.'],
+  ['VIP-taso: {0}', 'VIP level: {0}', 'VIP-nivå: {0}', 'VIP-tase: {0}', 'VIP-nivå: {0}'],
+  ['Pronssi', 'Bronze', 'Brons', 'Pronks', 'Bronse'],
+  ['Hopea', 'Silver', 'Silver', 'Hõbe', 'Sølv'],
+  ['Kulta', 'Gold', 'Guld', 'Kuld', 'Gull'],
+  ['Platina', 'Platinum', 'Platina', 'Plaatina', 'Platina'],
+  ['Timantti', 'Diamond', 'Diamant', 'Teemant', 'Diamant'],
+  ['{0} kokemusta', '{0} experience', '{0} erfarenhet', '{0} kogemust', '{0} erfaring'],
+  ['Seuraavaan tasoon ({0}) puuttuu {1} kokemusta.', 'You need {1} more experience for the next level ({0}).', 'Du behöver {1} erfarenhet till för nästa nivå ({0}).', 'Järgmise taseme ({0}) jaoks on puudu {1} kogemust.', 'Du trenger {1} erfaring til for neste nivå ({0}).'],
+  ['Olet ylimmällä tasolla.', 'You are on the top level.', 'Du är på högsta nivån.', 'Oled kõrgeimal tasemel.', 'Du er på øverste nivå.'],
+  ['Kokemusta kertyy jokaisesta pelatusta kierroksesta.', 'You earn experience from every round you play.', 'Du får erfarenhet för varje runda du spelar.', 'Kogemust saad iga mängitud vooru eest.', 'Du får erfaring for hver runde du spiller.'],
+  ['Pelihistoria ja tapahtumat', 'Game history and transactions', 'Spelhistorik och transaktioner', 'Mänguajalugu ja tehingud', 'Spillhistorikk og transaksjoner'],
+  ['Ei vielä tapahtumia. Pelaa kierros, niin se näkyy tässä.', 'No transactions yet. Play a round and it will show here.', 'Inga transaktioner ännu. Spela en runda så visas den här.', 'Tehinguid veel pole. Mängi voor ja see ilmub siia.', 'Ingen transaksjoner ennå. Spill en runde, så vises den her.'],
+  ['Aika', 'Time', 'Tid', 'Aeg', 'Tid'],
+  ['Peli', 'Game', 'Spel', 'Mäng', 'Spill'],
+  ['Muutos', 'Change', 'Ändring', 'Muutus', 'Endring'],
+  ['Näkyvissä {0} viimeisintä tapahtumaa, joista bonuksia {1}.', 'Showing the latest {0} transactions, {1} of them bonuses.', 'Visar de senaste {0} transaktionerna, varav {1} bonusar.', 'Kuvatud on {0} viimast tehingut, neist {1} boonused.', 'Viser de siste {0} transaksjonene, hvorav {1} bonuser.'],
+];
+
+const INDEX: Record<Lang, number> = { fi: 0, en: 1, sv: 2, et: 3, no: 4 };
+const TABLE = new Map(ROWS.map((row) => [row[0], row]));
+
+/** Translates a Finnish interface text. `{0}`, `{1}` are replaced by the extra arguments. */
+export function t(fi: string, ...args: (string | number)[]): string {
+  const row = TABLE.get(fi);
+  const text = (row && (row[INDEX[lang]] || row[1])) || fi;
+  return args.length ? text.replace(/\{(\d)\}/g, (_, i) => String(args[Number(i)])) : text;
+}

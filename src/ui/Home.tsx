@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { canSpin, dayKey } from '../game/daily';
 import { Profile, toggleFavourite, vipFor } from '../game/progress';
 import { CATEGORIES, Category, GameInfo, GAMES } from './catalog';
-import { money } from './common';
+import { money, t } from './i18n';
 
 interface Props {
   profile: Profile;
@@ -19,7 +19,7 @@ export function Home({ profile, profiles, open, onSave }: Props) {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return GAMES.filter((g) => (category === 'all' || g.category === category) && (!q || g.name.toLowerCase().includes(q)));
+    return GAMES.filter((g) => (category === 'all' || g.category === category) && (!q || t(g.name).toLowerCase().includes(q)));
   }, [query, category]);
   const browsing = query.trim() !== '' || category !== 'all';
   const ranking = [...profiles].sort((a, b) => b.balance - a.balance).slice(0, 5);
@@ -32,15 +32,15 @@ export function Home({ profile, profiles, open, onSave }: Props) {
           <span className="g-art" aria-hidden="true">
             {g.icon}
           </span>
-          {g.tag && <span className={`g-tag ${g.tag}`}>{g.tag === 'hot' ? 'Suosittu' : 'Uusi'}</span>}
-          <span className="g-name">{g.name}</span>
-          <span className="g-note">{g.note}</span>
+          {g.tag && <span className={`g-tag ${g.tag}`}>{g.tag === 'hot' ? t('Suosittu') : t('Uusi')}</span>}
+          <span className="g-name">{t(g.name)}</span>
+          <span className="g-note">{t(g.note)}</span>
         </button>
         {!g.soon && (
           <button
             className={fav ? 'g-fav on' : 'g-fav'}
             aria-pressed={fav}
-            aria-label={fav ? `Poista suosikeista: ${g.name}` : `Lisää suosikkeihin: ${g.name}`}
+            aria-label={t(fav ? 'Poista suosikeista: {0}' : 'Lisää suosikkeihin: {0}', t(g.name))}
             onClick={() => onSave(toggleFavourite(profile, g.id))}
           >
             {fav ? '★' : '☆'}
@@ -52,7 +52,7 @@ export function Home({ profile, profiles, open, onSave }: Props) {
   const section = (title: string, games: GameInfo[]) =>
     games.length > 0 && (
       <section className="g-section">
-        <h2>{title}</h2>
+        <h2>{t(title)}</h2>
         <div className="g-grid">{games.map(tile)}</div>
       </section>
     );
@@ -60,30 +60,30 @@ export function Home({ profile, profiles, open, onSave }: Props) {
   return (
     <div className="page home">
       <section className="banner">
-        <span className="eyebrow">Demokasino · vain pelirahaa</span>
+        <span className="eyebrow">{t('Demokasino · vain pelirahaa')}</span>
         <h1>WELCOME TO SALOON 21</h1>
-        <p className="note">Slotit, pöytäpelit ja pikapelit yhdessä paikassa. Saldosi on {money(profile.balance)}.</p>
+        <p className="note">{t('Slotit, pöytäpelit ja pikapelit yhdessä paikassa.')}</p>
         <div className="banner-actions">
-          <button className="btn primary" onClick={() => open('blackjack')}>Istu pöytään</button>
-          <button className="btn" onClick={() => open('wheel')}>{wheelReady ? 'Hae päivän bonus' : 'Pyöräytetty tänään'}</button>
+          <button className="btn primary" onClick={() => open('blackjack')}>{t('Istu pöytään')}</button>
+          <button className="btn" onClick={() => open('wheel')}>{wheelReady ? t('Hae päivän bonus') : t('Pyöräytetty tänään')}</button>
         </div>
       </section>
 
       <div className="g-search">
-        <label htmlFor="game-search">Hae peliä</label>
-        <input id="game-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Esimerkiksi Plinko" />
+        <label htmlFor="game-search">{t('Hae peliä')}</label>
+        <input id="game-search" type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('Esimerkiksi Plinko')} />
       </div>
-      <div className="g-cats" role="group" aria-label="Pelikategoriat">
+      <div className="g-cats" role="group" aria-label={t('Pelikategoriat')}>
         {CATEGORIES.map(([id, label]) => (
           <button key={id} className={category === id ? 'g-cat active' : 'g-cat'} aria-pressed={category === id} onClick={() => setCategory(id)}>
-            {label}
+            {t(label)}
           </button>
         ))}
       </div>
 
       {browsing ? (
         <section className="g-section">
-          <h2>{filtered.length > 0 ? `Löytyi ${filtered.length} peliä` : 'Ei osumia'}</h2>
+          <h2>{filtered.length > 0 ? t('Löytyi {0} peliä', filtered.length) : t('Ei osumia')}</h2>
           <div className="g-grid">{filtered.map(tile)}</div>
         </section>
       ) : (
@@ -92,17 +92,17 @@ export function Home({ profile, profiles, open, onSave }: Props) {
           {section('Suosituimmat pelit', GAMES.filter((g) => g.tag === 'hot'))}
           {section('Uudet pelit', GAMES.filter((g) => g.tag === 'new'))}
           <section className="panel bonus-panel">
-            <h2>Bonukset</h2>
+            <h2>{t('Bonukset')}</h2>
             <p className="note">
-              Päivän pyörä antaa ilmaisen pyöräytyksen kerran päivässä, ja seitsemän päivän putki tuplaa palkinnon. VIP-tasosi on{' '}
-              <strong>{vipFor(profile.xp).name}</strong>.
+              {t('Päivän pyörä antaa ilmaisen pyöräytyksen kerran päivässä, ja seitsemän päivän putki tuplaa palkinnon. VIP-tasosi on')}{' '}
+              <strong>{t(vipFor(profile.xp).name)}</strong>.
             </p>
-            <button className="btn wide" onClick={() => open('wheel')}>{wheelReady ? 'Pyöräytä päivän pyörää' : 'Katso päiväputki'}</button>
+            <button className="btn wide" onClick={() => open('wheel')}>{wheelReady ? t('Pyöräytä päivän pyörää') : t('Katso päiväputki')}</button>
           </section>
           {section('Kaikki pelit', GAMES)}
           <section className="panel">
-            <h2>Tulostaulu</h2>
-            <p className="note">Tämän laitteen pelaajat saldon mukaan. Yhteinen tulostaulu vaatii palvelimen, jota pelissä ei vielä ole.</p>
+            <h2>{t('Tulostaulu')}</h2>
+            <p className="note">{t('Tämän laitteen pelaajat saldon mukaan. Yhteinen tulostaulu vaatii palvelimen, jota pelissä ei vielä ole.')}</p>
             <ol className="ranking">
               {ranking.map((p) => (
                 <li key={p.id} className={p.id === profile.id ? 'me' : undefined}>
@@ -117,9 +117,9 @@ export function Home({ profile, profiles, open, onSave }: Props) {
 
       <footer className="footer">
         <h2>Saloon 21</h2>
-        <p><strong>Ehdot.</strong> Tämä on demopeli. Pelissä käytetään vain pelirahaa, jolla ei ole rahallista arvoa eikä sitä voi vaihtaa rahaksi tai palkinnoiksi.</p>
-        <p><strong>Vastuullinen pelaaminen.</strong> Pelaa huvin vuoksi ja pidä taukoja.</p>
-        <p><strong>Yhteystiedot.</strong> Yhteystietoja ei ole vielä lisätty.</p>
+        <p><strong>{t('Ehdot.')}</strong> {t('Tämä on demopeli. Pelissä käytetään vain pelirahaa, jolla ei ole rahallista arvoa eikä sitä voi vaihtaa rahaksi tai palkinnoiksi.')}</p>
+        <p><strong>{t('Vastuullinen pelaaminen.')}</strong> {t('Pelaa huvin vuoksi ja pidä taukoja.')}</p>
+        <p><strong>{t('Yhteystiedot.')}</strong> {t('Yhteystietoja ei ole vielä lisätty.')}</p>
       </footer>
     </div>
   );

@@ -207,3 +207,28 @@ test('the casino home lists games and every quick game settles into the wallet',
   );
   expect(small).toEqual([]);
 });
+
+test('language and currency can be changed', async ({ page }) => {
+  await enter(page);
+  await page.getByRole('button', { name: 'Aula', exact: true }).click();
+  await page.getByLabel('Kieli').selectOption('en');
+  await expect(page.getByRole('button', { name: 'Lobby', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Most popular games' })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Profile', exact: true }).click();
+  await page.getByRole('button', { name: 'Wallet', exact: true }).click();
+  await page.getByLabel('Currency').selectOption('EUR');
+  await expect(page.locator('.balance-value')).toHaveText(/€/);
+  expect(await axeViolations(page)).toEqual([]);
+  await page.reload();
+  await page.getByRole('button', { name: 'Testaaja' }).click();
+  await page.getByLabel('Kolminumeroinen koodi').fill('123');
+  await page.getByRole('button', { name: 'Avaa profiili' }).click();
+  await expect(page.getByRole('button', { name: 'Lobby', exact: true })).toBeVisible();
+  await expect(page.locator('.balance-value')).toHaveText(/€/);
+  for (const lang of ['sv', 'et', 'no', 'fi']) {
+    await page.getByLabel(/Kieli|Language|Språk|Keel/).selectOption(lang);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), lang).toBe(true);
+  }
+  await expect(page.getByRole('button', { name: 'Aula', exact: true })).toBeVisible();
+});

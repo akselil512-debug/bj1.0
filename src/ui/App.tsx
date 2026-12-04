@@ -11,7 +11,7 @@ import { SLOT_THEMES } from './catalog';
 import { Roulette } from './Roulette';
 import { Wheel } from './Wheel';
 import { ProfileScreen, RulesScreen, SettingsScreen } from './Screens';
-import { money } from './common';
+import { isLang, LANGS, money, setLocale, t } from './i18n';
 
 export type Screen = 'lobby' | 'table' | 'roulette' | 'wheel' | 'profile' | 'wallet' | 'rules' | 'settings' | 'slots' | 'dice' | 'mines' | 'plinko' | 'crash';
 
@@ -86,6 +86,9 @@ export function App() {
     [saveProfile, toast],
   );
 
+  // Language and currency are read by every screen while it renders.
+  setLocale(profile && isLang(profile.settings.lang) ? profile.settings.lang : 'fi', profile?.settings.currency ?? 'USD');
+
   if (!profile) {
     return (
       <div className="app">
@@ -116,9 +119,21 @@ export function App() {
         <div className="brand">
           <span className="brand-name">Saloon 21</span>
           <span className="brand-sub">
-            {profile.name} · taso {level} · {titleFor(level)}
+            {profile.name} · {t('taso')} {level} · {titleFor(level)}
           </span>
         </div>
+        <select
+          className="lang"
+          aria-label={t('Kieli')}
+          value={profile.settings.lang}
+          onChange={(e) => saveProfile({ ...profile, settings: { ...profile.settings, lang: e.target.value } })}
+        >
+          {LANGS.map((l) => (
+            <option key={l.id} value={l.id}>
+              {l.flag} {l.name}
+            </option>
+          ))}
+        </select>
         <div className="balance" aria-label={`Net worth ${money(balance)}`}>
           <span className="balance-label">Net worth</span>
           <span className="balance-value">{money(balance)}</span>
@@ -144,13 +159,13 @@ export function App() {
           <nav className="tabs" aria-label="Profiilin osiot">
             {SUBTABS.map(([id, label]) => (
               <button key={id} className={screen === id ? 'tab active' : 'tab'} aria-current={screen === id ? 'page' : undefined} onClick={() => setScreen(id)}>
-                {label}
+                {t(label)}
               </button>
             ))}
           </nav>
         )}
         {screen === 'profile' && <ProfileScreen profile={profile} />}
-        {screen === 'wallet' && <WalletScreen profile={profile} />}
+        {screen === 'wallet' && <WalletScreen profile={profile} onSave={saveProfile} />}
         {screen === 'rules' && <RulesScreen />}
         {screen === 'settings' && (
           <SettingsScreen
@@ -172,7 +187,7 @@ export function App() {
           return (
             <button key={item.id} className={active ? 'nav-item active' : 'nav-item'} aria-current={active ? 'page' : undefined} onClick={() => setScreen(item.id)}>
               {item.icon}
-              {item.label}
+              {t(item.label)}
             </button>
           );
         })}

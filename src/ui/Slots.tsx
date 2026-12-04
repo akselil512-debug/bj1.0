@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { evaluateSlots, PAYLINES, SLOT_PAYS, SlotWin, spinReels } from '../game/casino';
 import { applyCasino, Profile, Update } from '../game/progress';
 import { SlotTheme } from './catalog';
-import { money } from './common';
+import { money, t } from './i18n';
 import { Stake } from './Quick';
 
 const BETS = [90, 450, 900, 4500, 9000];
@@ -37,8 +37,8 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
 
   return (
     <div className="page game slots" style={{ ['--hue' as string]: theme.hue }}>
-      <h1>{theme.name}</h1>
-      <div className={spinning ? 'reels spinning' : 'reels'} role="img" aria-label={spinning ? 'Kelat pyörivät' : 'Kelat'}>
+      <h1>{t(theme.name)}</h1>
+      <div className={spinning ? 'reels spinning' : 'reels'} role="img" aria-label={t(spinning ? t('Kelat pyörivät') : 'Kelat')}>
         {grid.map((reel, r) => (
           <div key={`${spins}-${r}`} className="reel" style={{ ['--i' as string]: r }}>
             {reel.map((symbol, row) => (
@@ -50,22 +50,21 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
         ))}
       </div>
       <p className={`result-line ${result ? (result.total > 0 ? 'won' : 'lost') : ''}`} aria-live="polite">
-        {spinning ? 'Pyörii…' : result ? (result.total > 0 ? `Voitit ${money(result.total)} (${result.wins.length} linjaa)` : 'Ei voittoa tällä kertaa') : 'Valitse panos ja pyöräytä'}
+        {spinning ? t('Pyörii…') : result ? (result.total > 0 ? t('Voitit {0} ({1} linjaa)', money(result.total), result.wins.length) : t('Ei voittoa tällä kertaa')) : t('Valitse panos ja pyöräytä')}
       </p>
-      <Stake label="Panos per pyöräytys" options={BETS} value={bet} onChange={setBet} disabled={spinning} balance={profile.balance} />
+      <Stake label={t('Panos per pyöräytys')} options={BETS} value={bet} onChange={setBet} disabled={spinning} balance={profile.balance} />
       <button className="btn primary big wide" onClick={spin} disabled={spinning || bet > profile.balance}>
-        Pyöräytä kelat
+        {t('Pyöräytä kelat')}
       </button>
       <details className="panel paytable">
-        <summary>Voittotaulukko</summary>
+        <summary>{t('Voittotaulukko')}</summary>
         <p className="note">
-          Yhdeksän voittolinjaa, linjapanos {money(bet / PAYLINES.length)}. Voitto maksetaan vasemmalta alkaen kolmesta, neljästä tai viidestä samasta
-          kuvasta. {theme.symbols[0]} korvaa minkä tahansa kuvan.
+          {t('Yhdeksän voittolinjaa, linjapanos {0}. Voitto maksetaan vasemmalta alkaen kolmesta, neljästä tai viidestä samasta kuvasta. {1} korvaa minkä tahansa kuvan.', money(bet / PAYLINES.length), theme.symbols[0])}
         </p>
         <table>
           <thead>
             <tr>
-              <th scope="col">Kuva</th>
+              <th scope="col">{t('Kuva')}</th>
               <th scope="col">3</th>
               <th scope="col">4</th>
               <th scope="col">5</th>

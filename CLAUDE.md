@@ -185,8 +185,10 @@ Päätökset:
 | 2026-12-04 | Kasinon vaihe 1 (EPIC-007): uusi väriteema (musta, kulta, tummanvioletti), etusivu (banneri, haku, kategoriat, suosikit, suosituimmat, uudet, bonukset, laitekohtainen tulostaulu, alatunniste), 20 slottia, noppa, miinat, plinko, crash, lompakko pelihistorialla ja VIP-tasot. Palautusprosentit on laskettu ja kirjattu tiedostoon `docs/casino-math.md`; kaikilla 20 slotilla on sama matematiikka. Pelin tekstit ovat suomeksi, banneri englanniksi käyttäjän määrittelyn mukaan. |
 | 2026-12-04 | Kasinon vaihe 2 (ei vielä tehty): baccarat, Texas Hold'em, videopokeri, amerikkalainen ruletti, onnenpyörä ja hallintapaneeli. Yhteiset tilit, yhteinen tulostaulu ja oikea backend vaativat palvelimen (avoin kysymys 2). |
 | 2026-12-04 | Käyttäjä valitsi kulta-violetin ulkoasun (ei paluuta tummanvihreään). Yläpalkin saldo näytetään omassa kehystetyssä laatassaan otsikolla "Net worth". Otsikoiden kirjasin vaihdettiin slab-serifistä selkeään groteskiin (järjestelmäfontit: Avenir Next, Segoe UI), koska käyttäjä halusi luotettavamman näköisen tekstin. |
+| 2026-12-04 | Kielivalinta (lippuvalikko yläpalkissa): suomi, englanti, ruotsi, viro ja norja. Suomi on lähdekieli ja oletus; käännökset ovat tiedostossa `src/ui/i18n.ts` (Docin tekemiä, äidinkielinen puhuja ei ole tarkistanut). Käännetty: päävalikko, etusivu, slotit, pikapelit ja lompakko. Vielä vain suomeksi: blackjack-pöytä ja sen opastus, ruletti, päivän pyörä, profiili, säännöt, asetukset ja kirjautumissivu. Tämä korvaa aiemman päätöksen, että pelin tekstit pysyvät suomeksi. |
+| 2026-12-04 | Valuuttavalinta lompakossa: kaikki selaimen tuntemat valuutat (noin 160). Valuutta vaihtaa vain rahan merkin, summia ei muunneta, koska kyse on pelirahasta eikä kursseille ole lähdettä. Sääntö- ja saavutusteksteissä on yhä kiinteitä dollarimerkkejä. |
 
-Tilanne 2026-12-04 ilta: kasinon vaihe 1 on julkaistu (86 yksikkötestiä ja 9 selaintestiä läpi).
+Tilanne 2026-12-04 ilta: kasinon vaihe 1 sekä kieli- ja valuuttavalinta on julkaistu (90 yksikkötestiä ja 10 selaintestiä läpi).
 
 Tilanne 2026-11-22 ilta: peli avautuu aulaan, ja mukana ovat ruletti ja päivän pyörä (70 yksikkötestiä ja 8 selaintestiä läpi). Designista toteuttamatta: moninpelipöydät, pöytälista ja tulostaulu (vaativat palvelimen), kokoelma sekä live-jakaja (vaatii oman tai lisensoidun kuva- tai videoaineiston).
 

@@ -118,3 +118,14 @@
 /* Headings and buttons in the clean display face need explicit weight and a little tracking */
 h1, h2, h3, .brand-name, .btn.primary, .result-line, .balance-value, .g-name, .crash-value { font-weight: 700; letter-spacing: 0.01em; }
 .brand-name { letter-spacing: 0.08em; }
+
+/* Language picker in the top bar and the currency picker in the wallet */
+select { min-height: 44px; border-radius: 10px; border: 1px solid var(--wood-line); background: var(--wood-light); color: var(--paper); font: inherit; padding: 6px 8px; }
+.lang { flex: none; width: 4.2em; margin-left: auto; border-color: oklch(0.82 0.14 85 / 0.6); font-size: 1.05rem; }
+.topbar { gap: 8px; }
+.brand { flex: 1; }
+.lang { width: 3.5em; padding: 6px 4px; }
+.brand-name { white-space: nowrap; font-size: clamp(1rem, 4.6vw, 1.35rem); }
+.balance { padding: 5px 10px 6px; }
+.balance-value { font-size: clamp(1.1rem, 5vw, 1.45rem); }
+.stake-btn { font-size: 0.92rem; overflow-wrap: anywhere; line-height: 1.1; }
