@@ -18,6 +18,69 @@ const PIPS: Record<number, [number, number, boolean?][]> = {
   10: [[34, 22], [66, 22], [50, 31], [34, 41], [66, 41], [34, 59, true], [66, 59, true], [50, 69, true], [34, 78, true], [66, 78, true]],
 };
 
+/** Drawn figure for a picture card: jester on the jack, queen and king. Original artwork, see ASSETS-LICENSES.md. */
+function CourtFigure({ rank, suit }: { rank: number; suit: string }) {
+  return (
+    <svg className="court-figure" viewBox="0 0 62 106" preserveAspectRatio="xMidYMid meet">
+      {rank === 13 && (
+        <>
+          <path className="robe" d="M3 106 5 78Q8 66 22 62L31 70 40 62Q54 66 57 78L59 106Z" />
+          <path className="white" d="M13 66 31 86 49 66 44 61 31 74 18 61Z" />
+          <path className="gold" d="M49 104V58" fill="none" strokeWidth="2.4" />
+          <circle className="gold" cx="49" cy="55" r="3.6" />
+          <ellipse className="skin" cx="31" cy="40" rx="11" ry="12" />
+          <path className="white" d="M20 40Q19 60 31 65 43 60 42 40 38 48 31 47 24 48 20 40Z" />
+          <path className="line" d="M24 47Q28 43 31 46 34 43 38 47" />
+          <path className="gold" d="M15 29 13 10 22 18 31 6 40 18 49 10 47 29Z" />
+          <circle className="robe" cx="13" cy="10" r="2.4" />
+          <circle className="robe" cx="31" cy="6" r="2.4" />
+          <circle className="robe" cx="49" cy="10" r="2.4" />
+          <circle className="dot" cx="27" cy="37" r="1.4" />
+          <circle className="dot" cx="35" cy="37" r="1.4" />
+        </>
+      )}
+      {rank === 12 && (
+        <>
+          <path className="hair" d="M17 44Q13 17 31 17 49 17 45 44L49 72H13Z" />
+          <path className="robe" d="M3 106 6 80Q10 66 24 62 31 72 38 62 52 66 56 80L59 106Z" />
+          <path className="white" d="M20 64Q31 80 42 64L38 62Q31 72 24 62Z" />
+          <path className="skin" d="M27 49H35V62L31 67 27 62Z" />
+          <ellipse className="skin" cx="31" cy="39" rx="9.5" ry="11.5" />
+          <path className="lips" d="M28 46Q31 49 34 46" />
+          <path className="gold" d="M20 24 19 10 25 17 31 8 37 17 43 10 42 24Z" />
+          <circle className="white" cx="19" cy="10" r="2.2" />
+          <circle className="white" cx="31" cy="8" r="2.2" />
+          <circle className="white" cx="43" cy="10" r="2.2" />
+          <circle className="dot" cx="27.5" cy="38" r="1.3" />
+          <circle className="dot" cx="34.5" cy="38" r="1.3" />
+          <path className="line" d="M11 104V78" />
+          <circle className="robe" cx="11" cy="75" r="4.4" />
+          <circle className="gold" cx="11" cy="75" r="1.6" />
+        </>
+      )}
+      {rank === 11 && (
+        <>
+          <path className="robe" d="M4 106 7 78Q12 68 31 66V106Z" />
+          <path className="gold" d="M31 66Q50 68 55 78L58 106H31Z" />
+          <path className="white" d="M9 63 14.5 54 20 63 25.5 54 31 63 36.5 54 42 63 47.5 54 53 63 47.5 72 42 65 36.5 72 31 65 25.5 72 20 65 14.5 72Z" />
+          <path className="robe" d="M21 31Q7 27 4 9 17 12 27 23Z" />
+          <path className="gold" d="M41 31Q55 27 58 9 45 12 35 23Z" />
+          <path className="white" d="M23 27Q27 12 31 5 35 12 39 27Z" />
+          <ellipse className="skin" cx="31" cy="41" rx="10" ry="11" />
+          <path className="gold" d="M19 33Q31 25 43 33L42 29Q31 21 20 29Z" />
+          <path className="smile" d="M24 44Q31 54 38 44Z" />
+          <circle className="gold" cx="4" cy="9" r="3.2" />
+          <circle className="gold" cx="58" cy="9" r="3.2" />
+          <circle className="gold" cx="31" cy="5" r="3.2" />
+          <circle className="dot" cx="27" cy="38" r="1.4" />
+          <circle className="dot" cx="35" cy="38" r="1.4" />
+        </>
+      )}
+      <text className="court-suit" x="31" y="101" textAnchor="middle">{suit}</text>
+    </svg>
+  );
+}
+
 export function CardView({ card, hidden, index = 0 }: { card: Card; hidden?: boolean; index?: number }) {
   const style = { animationDelay: `${index * 90}ms` };
   if (hidden)
@@ -40,9 +103,7 @@ export function CardView({ card, hidden, index = 0 }: { card: Card; hidden?: boo
       {corner('br')}
       {card.r > 10 ? (
         <span className="card-court" aria-hidden="true">
-          <b>{rank}</b>
-          <i>{suit}</i>
-          <b className="flip">{rank}</b>
+          <CourtFigure rank={card.r} suit={suit} />
         </span>
       ) : (
         <span className="card-pips" aria-hidden="true">

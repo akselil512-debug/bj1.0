@@ -5,6 +5,7 @@ The game currently ships no third-party assets.
 | Asset | Source | License |
 |---|---|---|
 | Card faces, chips, barrels, carts | Drawn with CSS and Unicode symbols in this repository | MIT (same as the code) |
+| Picture card figures (jester on the jack, queen, king) | Original SVG drawings in `src/ui/common.tsx`, made for this game | MIT (same as the code) |
 | Fonts | System fonts only (Rockwell / Roboto Slab / Georgia fallback, system UI font) | Not distributed with the game |
 | Sounds | None | — |
 
