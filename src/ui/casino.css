@@ -114,3 +114,7 @@
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.2), 0 3px 8px oklch(0 0 0 / 0.5), 0 0 12px oklch(0.82 0.14 85 / 0.18);
 }
 .balance-label { color: var(--paper); font-weight: 700; }
+
+/* Headings and buttons in the clean display face need explicit weight and a little tracking */
+h1, h2, h3, .brand-name, .btn.primary, .result-line, .balance-value, .g-name, .crash-value { font-weight: 700; letter-spacing: 0.01em; }
+.brand-name { letter-spacing: 0.08em; }

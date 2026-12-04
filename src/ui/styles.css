@@ -12,7 +12,8 @@
   --win: oklch(0.82 0.16 145);
   --lose: oklch(0.72 0.17 27);
   --danger: oklch(0.5 0.19 27);
-  --display: Rockwell, 'Roboto Slab', 'American Typewriter', Georgia, serif;
+  /* Clean, professional headings; system fonts only, so nothing is downloaded or licensed. */
+  --display: 'Avenir Next', 'Segoe UI', 'Helvetica Neue', Roboto, system-ui, sans-serif;
   --body: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --cw: 62px;
 }

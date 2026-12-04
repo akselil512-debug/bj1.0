@@ -184,6 +184,7 @@ Päätökset:
 | 2026-12-04 | Käyttäjä pyysi täyden kasinon ("Royal Vegas" -määrittely). Royal Vegas on oikea nettikasino, joten sitä nimeä ei käytetä; käyttäjä päätti, että nimi pysyy (Saloon 21) ja ettei mikään saa vielä maksaa. Doc oletti loput, koska käyttäjä ei vastannut: kasino rakennetaan nykyisen pelin päälle samaan linkkiin, ilman palvelinta (tallennus laitteelle) ja vaiheittain. |
 | 2026-12-04 | Kasinon vaihe 1 (EPIC-007): uusi väriteema (musta, kulta, tummanvioletti), etusivu (banneri, haku, kategoriat, suosikit, suosituimmat, uudet, bonukset, laitekohtainen tulostaulu, alatunniste), 20 slottia, noppa, miinat, plinko, crash, lompakko pelihistorialla ja VIP-tasot. Palautusprosentit on laskettu ja kirjattu tiedostoon `docs/casino-math.md`; kaikilla 20 slotilla on sama matematiikka. Pelin tekstit ovat suomeksi, banneri englanniksi käyttäjän määrittelyn mukaan. |
 | 2026-12-04 | Kasinon vaihe 2 (ei vielä tehty): baccarat, Texas Hold'em, videopokeri, amerikkalainen ruletti, onnenpyörä ja hallintapaneeli. Yhteiset tilit, yhteinen tulostaulu ja oikea backend vaativat palvelimen (avoin kysymys 2). |
+| 2026-12-04 | Käyttäjä valitsi kulta-violetin ulkoasun (ei paluuta tummanvihreään). Yläpalkin saldo näytetään omassa kehystetyssä laatassaan otsikolla "Net worth". Otsikoiden kirjasin vaihdettiin slab-serifistä selkeään groteskiin (järjestelmäfontit: Avenir Next, Segoe UI), koska käyttäjä halusi luotettavamman näköisen tekstin. |
 
 Tilanne 2026-12-04 ilta: kasinon vaihe 1 on julkaistu (86 yksikkötestiä ja 9 selaintestiä läpi).
 
