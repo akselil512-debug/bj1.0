@@ -115,17 +115,19 @@
 .total.over { color: oklch(0.5 0.24 27); text-shadow: 0 0 6px oklch(0.68 0.25 27 / 0.75); border-color: oklch(0.5 0.24 27); }
 
 /* Picture cards: jester (jack), queen and king in the traditional printed-card style, mirrored like real playing cards */
-.card .card-court { inset: 9% 15%; padding: 0; overflow: hidden; background: oklch(0.995 0.003 90); border: 1px solid oklch(0.2 0.02 60); border-radius: calc(var(--cw) * 0.03); }
+.card .card-court { inset: 9% 15%; padding: 0; overflow: hidden; background: oklch(0.975 0.012 85); border: 1px solid oklch(0.2 0.02 60); border-radius: calc(var(--cw) * 0.03); }
 .court-figure { display: block; width: 100%; height: 100%; stroke: oklch(0.17 0.02 60); stroke-width: 0.9; stroke-linejoin: round; stroke-linecap: round; }
-.court-figure .red { fill: oklch(0.56 0.22 27); }
-.court-figure .blue { fill: oklch(0.47 0.15 258); }
-.court-figure .yellow { fill: oklch(0.87 0.16 92); }
-.court-figure .white { fill: oklch(0.995 0.003 90); }
-.court-figure .steel { fill: oklch(0.86 0.04 245); }
+.court-figure .red { fill: oklch(0.43 0.17 22); }
+.court-figure .blue { fill: oklch(0.27 0.07 265); }
+.court-figure .black { fill: oklch(0.2 0.02 300); }
+.court-figure .yellow { fill: oklch(0.79 0.13 85); }
+.court-figure .white { fill: oklch(0.975 0.012 85); }
+.court-figure .steel { fill: oklch(0.8 0.03 250); }
 .court-figure .dot { fill: oklch(0.17 0.02 60); stroke: none; }
-.court-figure .blush { fill: oklch(0.6 0.2 27 / 0.75); stroke: none; }
 .court-figure .line { fill: none; stroke-width: 1.2; }
+.court-figure .goldline { fill: none; stroke: oklch(0.79 0.13 85); stroke-width: 0.7; }
 .court-figure .thin { stroke-width: 0.5; }
+.court-figure .brow { stroke-width: 0.95; }
 /* Corner letters sit above the figure; isolation keeps them from showing through the next card in the fan */
 .card { isolation: isolate; }
 .card-corner { z-index: 1; }

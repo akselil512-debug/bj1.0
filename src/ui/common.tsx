@@ -34,8 +34,6 @@ function curls(points: number[][], r = 3) {
 }
 const TUNIC = [[35, 51], [31.5, 55.5], [38.5, 55.5], [26, 44], [44, 44], [23.5, 50], [46.5, 50]];
 const BAND_DOTS = [[25.5, 39], [30, 43.2], [34.5, 47.4], [39, 51.6], [43.5, 55.8]];
-const GOWN = [[31, 50], [35, 46.5], [39, 50], [35, 53.5], [28, 55], [42, 55], [31, 43.5], [39, 43.5]];
-const HOOD_TRIM = [[18.5, 24], [16.8, 32], [11.5, 42.5], [7, 52]];
 const HARLEQUIN = [[9, 52], [15, 48], [15, 56], [21, 52], [27, 48], [27, 56], [32, 52], [21, 44]];
 
 /**
@@ -93,82 +91,83 @@ function CourtHalf({ rank }: { rank: number }) {
   if (rank === 12)
     return (
       <>
-        <path className="blue" d="M23 13Q15 24 15 34 6 42 3 57.5H67Q64 42 55 34 55 24 47 13Z" />
-        <path className="yellow" d="M23 13Q15 24 15 34 6 42 3 57.5H7.5Q10 44 18.5 36 18 25 26 15Z" />
-        <path className="yellow" d="M47 13Q55 24 55 34 64 42 67 57.5H62.5Q60 44 51.5 36 52 25 44 15Z" />
-        {HOOD_TRIM.flatMap(([x, y], i) => [<circle key={`a${i}`} className="red thin" cx={x} cy={y} r="0.9" />, <circle key={`b${i}`} className="red thin" cx={70 - x} cy={y} r="0.9" />])}
-        <path className="line thin" d="M15 43 12.5 57.5M19.5 41 18 57.5M55 43 57.5 57.5M50.5 41 52 57.5" />
-        <path className="red" d="M24 57.5 26.5 39Q35 47 43.5 39L46 57.5Z" />
-        {diamonds(GOWN, 'white thin')}
-        <path className="yellow" d="M24 57.5 26.5 39 29 41 27.5 57.5ZM46 57.5 43.5 39 41 41 42.5 57.5Z" />
-        <path className="white" d="M31.5 32H38.5V38L35 41.5 31.5 38Z" />
-        <path className="white" d="M24 36.5Q35 49 46 36.5L47 40Q35 53 23 40Z" />
-        <path className="dot" d="M26.5 40.2l1.4 2.6 1.2-2.2ZM30.5 43.4l1.4 2.4 1.2-1.8ZM35 45l1.2 2.2 1.2-2.2ZM39.5 43.4l-1.4 2.4-1.2-1.8ZM43.5 40.2l-1.4 2.6-1.2-2.2Z" />
-        <path className="line" d="M60 57.5V40" />
-        <path className="yellow thin" d="M60 46Q65 43 66.5 47 62.5 49.5 60 46Z" />
-        <circle className="red" cx="60" cy="35.5" r="4.6" />
-        <path className="line thin" d="M57.2 34.5Q60 31.5 62.8 34.5 62 38 60 38 58 38 57.2 34.5ZM60 34.2V36.5" />
-        <path className="yellow thin" d="M56.2 39 60 41.5 63.8 39 62 42.5H58Z" />
-        <path className="white" d="M55.5 48H63Q65.5 48 65.5 50.5V53Q65.5 55.5 63 55.5H55.5Z" />
-        <path className="line thin" d="M58 50H65.5M58 52H65.5M58 54H65" />
-        <path className="yellow" d="M51.5 48.5 55.5 48V55.5L51 56.5Z" />
-        {curls([[26.3, 19.5], [25.6, 24.6], [26.6, 29.6], [43.7, 19.5], [44.4, 24.6], [43.4, 29.6]], 2.5)}
-        <ellipse className="white" cx="35" cy="23" rx="8.2" ry="10.3" />
-        <path className="line thin" d="M26.8 20Q30 12.5 35 14.5 40 12.5 43.2 20M35 20.5V26H33.8M29.6 19.6Q31.6 18.2 33.6 19.6M36.4 19.6Q38.4 18.2 40.4 19.6M30 22.2Q31.6 21 33.2 22.2M36.8 22.2Q38.4 21 40 22.2" />
-        <circle className="dot" cx="31.6" cy="22.5" r="0.9" />
-        <circle className="dot" cx="38.4" cy="22.5" r="0.9" />
-        <path className="red thin" d="M32.3 28.3Q33.8 27.3 35 28 36.2 27.3 37.7 28.3 35 31 32.3 28.3Z" />
-        <path className="red" d="M25.5 12V6H44.5V12Z" />
-        <path className="yellow" d="M25 12.5 23.5 2.5 29 7.5 35 1.2 41 7.5 46.5 2.5 45 12.5Z" />
-        <path className="yellow" d="M24 11.5H46V15H24Z" />
-        <circle className="blue thin" cx="28.5" cy="13.2" r="1" />
-        <circle className="red thin" cx="35" cy="13.2" r="1" />
-        <circle className="blue thin" cx="41.5" cy="13.2" r="1" />
-        <circle className="white" cx="23.8" cy="2.8" r="1.6" />
-        <circle className="white" cx="35" cy="2.2" r="1.6" />
-        <circle className="white" cx="46.2" cy="2.8" r="1.6" />
+        <path className="black" d="M24 39Q7 31 11 9 22 16 29.5 31Z" />
+        <path className="black" d="M46 39Q63 31 59 9 48 16 40.5 31Z" />
+        <path className="goldline" d="M13.5 13Q11 28 23 36.5M56.5 13Q59 28 47 36.5M16.5 17 26 33M53.5 17 44 33" />
+        <path className="black" d="M3 57.5Q6 42 20 38L35 46 50 38Q64 42 67 57.5Z" />
+        <path className="goldline" d="M6.5 57.5Q9 44.5 20.5 41M63.5 57.5Q61 44.5 49.5 41M12 57.5Q14 48 22 44.5M58 57.5Q56 48 48 44.5" />
+        <path className="red" d="M24 57.5 27 40Q35 48 43 40L46 57.5Z" />
+        <path className="goldline" d="M27.5 44.5 26 57.5M42.5 44.5 44 57.5M31 50q2-2.6 4 0 2 2.6 4 0M31 55q2-2.6 4 0 2 2.6 4 0" />
+        {diamonds([[30, 47.2], [40, 47.2], [35, 52.6], [29.5, 53.5], [40.5, 53.5]], 'yellow thin')}
+        <path className="black" d="M25.5 24Q24 8.5 35 8.5 46 8.5 44.5 24L48 45Q41.5 41 40.5 31H29.5Q28.5 41 22 45Z" />
+        <path className="goldline" d="M26 26Q25.5 36 24 42M44 26Q44.5 36 46 42M27.5 30Q27.5 36 26.5 40M42.5 30Q42.5 36 43.5 40" />
+        <path className="white" d="M31.6 30.5H38.4V36.5Q43 38.5 43 40.5 35 48 27 40.5 27 38.5 31.6 36.5Z" />
+        <path className="goldline" d="M29 39.6Q35 45.2 41 39.6" />
+        <path className="red thin" d="M35 42.4 36.6 45 35 47.6 33.4 45Z" />
+        <path className="white" d="M27.2 21Q27 31 35 33.6 43 31 42.8 21 42.5 12.5 35 12.5 27.5 12.5 27.2 21Z" />
+        <path className="black" d="M27 21.5Q27.6 11.5 35 11.5 42.4 11.5 43 21.5 40.2 15.6 35 16.8 29.8 15.6 27 21.5Z" />
+        <path className="white thin" d="M29.5 22.5Q31.6 20.5 33.8 22.5 31.6 23.6 29.5 22.5ZM36.2 22.5Q38.4 20.5 40.5 22.5 38.4 23.6 36.2 22.5Z" />
+        <circle className="dot" cx="31.8" cy="22.3" r="0.95" />
+        <circle className="dot" cx="38.2" cy="22.3" r="0.95" />
+        <path className="line brow" d="M28.8 20.2 33.8 19.4M41.2 20.2 36.2 19.4M29.5 22.5 28.1 21.5M40.5 22.5 41.9 21.5" />
+        <path className="line thin" d="M35 22.8V26.4H34" />
+        <path className="red thin" d="M32.2 28.7Q33.8 27.5 35 28.3 36.2 27.5 37.8 28.7 35 31.6 32.2 28.7Z" />
+        <circle className="dot" cx="38.9" cy="26.7" r="0.5" />
+        <circle className="red thin" cx="26.4" cy="27.6" r="1.1" />
+        <circle className="red thin" cx="43.6" cy="27.6" r="1.1" />
+        <path className="yellow" d="M27 12.5 25 1.6 30 7.2 32.5 0.9 35 6.2 37.5 0.9 40 7.2 45 1.6 43 12.5Z" />
+        <path className="yellow" d="M26.4 11.4H43.6V14.4H26.4Z" />
+        <path className="red thin" d="M35 7.4 36.3 9.6 35 11.6 33.7 9.6Z" />
+        <circle className="red thin" cx="29.8" cy="12.9" r="0.9" />
+        <circle className="red thin" cx="35" cy="12.9" r="0.9" />
+        <circle className="red thin" cx="40.2" cy="12.9" r="0.9" />
+        <path className="line" d="M60 57.5V39.5" />
+        <path className="black thin" d="M60 45Q65.5 42 67 46.5 62.5 49 60 45ZM60 49.5Q55 47 53.6 51 57.6 53 60 49.5Z" />
+        <circle className="red" cx="60" cy="34.8" r="4.8" />
+        <path className="line thin" d="M57 33.8Q60 30.4 63 33.8 62.2 37.6 60 37.6 57.8 37.6 57 33.8ZM60 33.4V35.8M57.6 36.6Q60 39.4 62.4 36.6" />
+        <path className="black thin" d="M56 38.4 60 41 64 38.4 62.2 42H57.8Z" />
+        <path className="white" d="M55.5 49H63Q65.5 49 65.5 51.5V54Q65.5 56.5 63 56.5H55.5Z" />
+        <path className="line thin" d="M58 51H65.5M58 53H65.5M58 55H65" />
+        <path className="yellow" d="M51.5 49.5 55.5 49V56.5L51 57.5Z" />
       </>
     );
   return (
     <>
-      <path className="red" d="M3 57.5 6 47Q12 39 35 37V57.5Z" />
-      <path className="blue" d="M35 37Q58 39 64 47L67 57.5H35Z" />
+      <path className="black" d="M3 57.5 6 47Q12 39 35 37V57.5Z" />
+      <path className="red" d="M35 37Q58 39 64 47L67 57.5H35Z" />
       {diamonds(HARLEQUIN, 'yellow thin')}
       {diamonds(HARLEQUIN, 'yellow thin', true)}
-      <path className="line thin" d="M35 44V57.5" />
-      <circle className="yellow" cx="35" cy="48" r="1.5" />
-      <circle className="yellow" cx="35" cy="54" r="1.5" />
-      <path className="line" d="M61 57.5V28" />
-      <path className="red thin" d="M61 27 55.5 31.5 58.5 26.5ZM61 27 66.5 31.5 63.5 26.5Z" />
-      <circle className="white" cx="61" cy="24.5" r="3.2" />
-      <path className="line thin" d="M59.6 25.2Q61 26.8 62.4 25.2" />
-      <path className="blue thin" d="M57.8 23.5Q58 19 61 18 64 19 64.2 23.5 61 21.5 57.8 23.5Z" />
-      <circle className="yellow thin" cx="61" cy="17.6" r="1.1" />
-      <path className="yellow" d="M52.5 47.5 56.5 47V54.5L52 55.5Z" />
-      <path className="white" d="M56.5 47H63.5Q66 47 66 49.5V52Q66 54.5 63.5 54.5H56.5Z" />
-      <path className="line thin" d="M59 49H66M59 51H66M59 53H65.5" />
-      <path className="yellow" d="M10 38 15.5 30.5 21 38 25.7 30.5 30.3 38 35 30.5 39.7 38 44.3 30.5 49 38 54.5 30.5 60 38 54.5 45.5 49 39.5 44.3 45.5 39.7 39.5 35 45.5 30.3 39.5 25.7 45.5 21 39.5 15.5 45.5Z" />
-      <path className="line thin" d="M15.5 30.5V45.5M25.7 30.5V45.5M35 30.5V45.5M44.3 30.5V45.5M54.5 30.5V45.5" />
-      {[15.5, 25.7, 35, 44.3, 54.5].map((x) => (
-        <circle key={x} className="red thin" cx={x} cy="45.8" r="1.3" />
-      ))}
-      <path className="red" d="M26 15Q11 14 5.5 3 18 3.5 30.5 9Z" />
-      <path className="blue" d="M44 15Q59 14 64.5 3 52 3.5 39.5 9Z" />
-      <path className="yellow thin" d="M10 5.5 14 12 17 12.8 13.5 5ZM19 6 22.5 13.6 25 14 22 7ZM60 5.5 56 12 53 12.8 56.5 5ZM51 6 47.5 13.6 45 14 48 7Z" />
-      <path className="yellow" d="M27.5 12.5Q32 7 35 2 38 7 42.5 12.5Z" />
-      <path className="line thin" d="M31 10.5 35 6.5 39 10.5" />
-      <ellipse className="white" cx="35" cy="22.5" rx="9.3" ry="10.4" />
+      <path className="goldline" d="M35 44V57.5" />
+      <path className="yellow thin" d="M35 46 36.6 48.6 35 51.2 33.4 48.6ZM35 52 36.6 54.6 35 57.2 33.4 54.6Z" />
+      <path className="white" d="M59 28.5 67.6 32 63.6 46 55 42.5Z" />
+      <path className="white" d="M54.5 29.5 63 30.5 61.8 45 53.2 44Z" />
+      <path className="red thin" d="M58.2 34 60.2 37.2 58 40.6 56 37.2Z" />
+      <path className="line thin" d="M55.6 31.2 56.6 31.3M60 43.2 61 43.3" />
+      <path className="yellow" d="M51.5 45.5 55.5 45V52.5L51 53.5Z" />
+      <path className="white" d="M55.5 45H63Q65.5 45 65.5 47.5V50Q65.5 52.5 63 52.5H55.5Z" />
+      <path className="line thin" d="M58 47H65.5M58 49H65.5M58 51H65" />
+      <path className="white" d="M10 38 15.5 30.5 21 38 25.7 30.5 30.3 38 35 30.5 39.7 38 44.3 30.5 49 38 54.5 30.5 60 38 54.5 45.5 49 39.5 44.3 45.5 39.7 39.5 35 45.5 30.3 39.5 25.7 45.5 21 39.5 15.5 45.5Z" />
+      <path className="black thin" d="M15.5 45.5 13.6 42.9H17.4ZM25.7 45.5 23.8 42.9H27.6ZM35 45.5 33.1 42.9H36.9ZM44.3 45.5 42.4 42.9H46.2ZM54.5 45.5 52.6 42.9H56.4Z" />
+      <path className="line thin" d="M15.5 30.5V42.9M25.7 30.5V42.9M35 30.5V42.9M44.3 30.5V42.9M54.5 30.5V42.9" />
+      <path className="black" d="M26 15.5Q10 15 4.5 2.5 18 3 31 9Z" />
+      <path className="red" d="M44 15.5Q60 15 65.5 2.5 52 3 39 9Z" />
+      <path className="goldline" d="M9 4.8Q16 12 25 14.4M61 4.8Q54 12 45 14.4M13 4Q19 9 28 11.5M57 4Q51 9 42 11.5" />
+      <path className="yellow" d="M27.5 12.5Q32 7 35 1.8 38 7 42.5 12.5Z" />
+      <path className="line thin" d="M31 10.8 35 6.4 39 10.8" />
+      <path className="white" d="M25.8 21Q25.5 31.5 35 34.2 44.5 31.5 44.2 21 44 12.5 35 12.5 26 12.5 25.8 21Z" />
       <path className="yellow" d="M24.5 17.5Q35 9.5 45.5 17.5L44.8 13Q35 6.5 25.2 13Z" />
-      <circle className="red thin" cx="35" cy="11" r="1" />
-      <circle className="blush" cx="28.6" cy="25.8" r="2.1" />
-      <circle className="blush" cx="41.4" cy="25.8" r="2.1" />
-      <path className="blue thin" d="M31.5 17.4 32.8 20 31.5 21.2 30.2 20ZM38.5 17.4 39.8 20 38.5 21.2 37.2 20Z" />
-      <path className="line thin" d="M29.6 21.8Q31.5 19.6 33.4 21.8M36.6 21.8Q38.5 19.6 40.4 21.8M35 22.5V25.2" />
-      <path className="red thin" d="M27.5 26Q35 37 42.5 26 35 29 27.5 26Z" />
-      <path className="white thin" d="M30 27.6Q35 29.4 40 27.6 35 32.5 30 27.6Z" />
-      <circle className="yellow" cx="6.2" cy="3.8" r="2.6" />
-      <circle className="yellow" cx="63.8" cy="3.8" r="2.6" />
-      <circle className="yellow" cx="35" cy="3" r="2.3" />
+      <path className="red thin" d="M35 9.4 36.2 11.2 35 13 33.8 11.2Z" />
+      <path className="black thin" d="M31.3 16.6 33.2 21.6 31.3 27.2 29.4 21.6ZM38.7 16.6 40.6 21.6 38.7 27.2 36.8 21.6Z" />
+      <path className="white thin" d="M29.9 21.7Q31.3 20.3 32.7 21.7 31.3 22.8 29.9 21.7ZM37.3 21.7Q38.7 20.3 40.1 21.7 38.7 22.8 37.3 21.7Z" />
+      <circle className="dot" cx="31.5" cy="21.6" r="0.75" />
+      <circle className="dot" cx="38.9" cy="21.6" r="0.75" />
+      <path className="line brow" d="M28.4 16.4 33.6 17.4M36.4 16.6Q39.2 13.6 42 15.6" />
+      <path className="line thin" d="M35 22V25.6H34.1" />
+      <path className="red thin" d="M29.4 27.4Q34 30.2 39 28.4 41.6 27.2 42.4 24.8 41.4 31.6 34.6 31.8 31.2 31.6 29.4 27.4Z" />
+      <path className="line thin" d="M42.4 24.8q.9-.7 1.3.3M30.6 28.4Q34.5 30.4 40.4 28.6" />
+      <circle className="yellow" cx="5.2" cy="3.4" r="2.6" />
+      <circle className="yellow" cx="64.8" cy="3.4" r="2.6" />
+      <circle className="yellow" cx="35" cy="2.8" r="2.3" />
     </>
   );
 }
