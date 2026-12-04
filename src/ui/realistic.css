@@ -115,3 +115,7 @@
 .card.black { color: oklch(0.3 0.1 155); }
 .card.red { color: oklch(0.56 0.25 27); text-shadow: 0 0 calc(var(--cw) * 0.07) oklch(0.68 0.25 27 / 0.65); }
 .card-corner { font-size: calc(var(--cw) * 0.3); }
+
+/* Hand totals on the table: dark green on ivory, glowing red when the hand is over 21 */
+.total { background: linear-gradient(180deg, oklch(0.99 0.01 90), oklch(0.92 0.02 88)); color: oklch(0.3 0.1 155); border: 1px solid oklch(0.75 0.1 85); font-family: Georgia, 'Times New Roman', serif; font-weight: 700; font-size: 1rem; box-shadow: 0 2px 4px oklch(0 0 0 / 0.4); }
+.total.over { color: oklch(0.5 0.24 27); text-shadow: 0 0 6px oklch(0.68 0.25 27 / 0.75); border-color: oklch(0.5 0.24 27); }

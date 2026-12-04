@@ -203,7 +203,7 @@ export function Table({ profile, onUpdate, onSave, onBalance, notify }: Props) {
         <div className="seat">
           <h2 className="seat-title">
             Jakaja
-            {round && <span className="total">{round.dealerRevealed ? totalText(round.dealer) : cardValue(round.dealer[0])}</span>}
+            {round && <span className={round.dealerRevealed && handValue(round.dealer).total > 21 ? 'total over' : 'total'}>{round.dealerRevealed ? totalText(round.dealer) : cardValue(round.dealer[0])}</span>}
           </h2>
           <div className="cards">
             {round ? (
@@ -383,7 +383,7 @@ function HandView({ hand, index, many, active }: { hand: Hand; index: number; ma
     <div className={`seat hand ${active ? 'active' : ''}`} aria-current={active ? 'true' : undefined}>
       <h2 className="seat-title">
         {many ? `Käsi ${index + 1}` : 'Sinä'}
-        <span className="total">{totalText(hand.cards)}</span>
+        <span className={handValue(hand.cards).total > 21 ? 'total over' : 'total'}>{totalText(hand.cards)}</span>
         {active && many && <span className="turn">vuorossa</span>}
       </h2>
       <div className="cards">
