@@ -174,6 +174,9 @@ Päätökset:
 | 2026-11-22 | Designluonnokset (canvas "Saloon 21 – nya designskisser", 11 näkymää) rakennetaan peliin vaiheittain. Vaihe 1: aula, uusi kiiltävä ulkoasu, eurooppalainen ruletti ja päivän pyörä (EPIC-006). |
 | 2026-11-25 | Ulkoasusta tehdään todenmukaisempi ilman valokuvia: rulettipyörässä oikea numerojärjestys, puukehä, kuularata ja pyörivä kuula; pelikorteissa kulmamerkit, maamerkit ja kuvakorttien paneelit; pöydässä huopa, pehmustettu reuna, painetut kaaret, merkkiteline ja korttikenkä; pelimerkit kasinotyyliin. Tyylit ovat tiedostossa `src/ui/realistic.css`. |
 | 2026-11-22 | Käyttäjä kirjoittaa välillä ruotsiksi. Doc vastaa käyttäjän viestin kielellä, pelin tekstit pysyvät suomeksi. |
+| 2026-12-04 | Doc vastaa englanniksi, vaikka käyttäjä puhuu ruotsia (korvaa edellisen rivin kielisäännön). Pelin tekstit pysyvät suomeksi. |
+| 2026-12-04 | Korttien numerot ja maat: pata ja risti tummanvihreä, hertta ja ruutu hehkuva punainen. Käsien summat pöydässä tummanvihreät, yli 21 hehkuva punainen. |
+| 2026-12-04 | Ruskea taustaväri vaihdettiin tummanvihreäksi koko pelissä (sivun tausta, paneelit, napit, alavalikko). Puiset esineet (pöydän reuna, rulettimalja, tynnyrit) pysyvät puunvärisinä. |
 
 Tilanne 2026-11-22 ilta: peli avautuu aulaan, ja mukana ovat ruletti ja päivän pyörä (70 yksikkötestiä ja 8 selaintestiä läpi). Designista toteuttamatta: moninpelipöydät, pöytälista ja tulostaulu (vaativat palvelimen), kokoelma sekä live-jakaja (vaatii oman tai lisensoidun kuva- tai videoaineiston).
 
