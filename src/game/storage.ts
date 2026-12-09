@@ -90,6 +90,7 @@ function normalize(raw: any): Profile | null {
     settings: {
       hints: raw.settings?.hints !== false,
       calm: raw.settings?.calm === true,
+      sound: raw.settings?.sound !== false,
       lang: typeof raw.settings?.lang === 'string' && /^[a-z]{2}$/.test(raw.settings.lang) ? raw.settings.lang : 'fi',
       currency: typeof raw.settings?.currency === 'string' && /^[A-Z]{3}$/.test(raw.settings.currency) ? raw.settings.currency : 'USD',
     },

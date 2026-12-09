@@ -4,6 +4,7 @@ import {
   BetKey, Bets, COLOR_LABELS, colorOf, OUTSIDE_LABELS, OutsideBet, POCKETS, settle, SpinResult, spinNumber, straight, totalStake, WHEEL_ORDER,
 } from '../game/roulette';
 import { money } from './common';
+import { playSound } from './sound';
 
 const ROWS = [0, 1, 2].map((row) => Array.from({ length: 12 }, (_, col) => col * 3 + 3 - row));
 const DOZENS: OutsideBet[] = ['d1', 'd2', 'd3'];
@@ -51,6 +52,7 @@ export function Roulette({ profile, onUpdate }: { profile: Profile; onUpdate: (u
 
   const stake = totalStake(bets);
   const still = profile.settings.calm || prefersStill();
+  const sound = profile.settings.sound;
 
   const place = (key: BetKey) => {
     if (spinning) return;
@@ -65,6 +67,7 @@ export function Roulette({ profile, onUpdate }: { profile: Profile; onUpdate: (u
     const outcome = settle(bets, spinNumber(Math.random));
     setSpinning(true);
     setResult(null);
+    if (sound && !still) playSound('spin', SPIN_MS);
     // The spin button sits below the wheel on a phone, so bring the wheel back into view.
     wheelArea.current?.scrollIntoView({ block: 'start', behavior: still ? 'auto' : 'smooth' });
     // The wheel turns clockwise and the ball runs the other way, then drops into the winning pocket.
@@ -79,6 +82,7 @@ export function Roulette({ profile, onUpdate }: { profile: Profile; onUpdate: (u
       () => {
         onUpdate(applyRoulette(latest.current, outcome, Date.now()));
         setResult(outcome);
+        if (sound) playSound(outcome.net > 0 ? 'win' : 'lose');
         setHistory((h) => [outcome.number, ...h].slice(0, 6));
         setSpinning(false);
         if (outcome.stake > latest.current.balance + outcome.net) setBets({});
@@ -96,7 +100,13 @@ export function Roulette({ profile, onUpdate }: { profile: Profile; onUpdate: (u
     ) : null;
 
   return (
-    <div className="table roulette">
+    <div
+      className="table roulette"
+      onClickCapture={(e) => {
+        const button = (e.target as HTMLElement).closest('button');
+        if (sound && button && !button.disabled) playSound('click');
+      }}
+    >
       <section className="felt wheel-area" aria-label="Rulettipyörä" ref={wheelArea}>
         <div className="r-wheel" aria-hidden="true">
           <svg className="r-static" viewBox="-100 -100 200 200">

@@ -49,7 +49,7 @@ export interface Profile {
   xp: number;
   stats: Stats;
   achievements: Record<string, number>; // id -> unlock time
-  settings: { hints: boolean; calm: boolean; lang: string; currency: string };
+  settings: { hints: boolean; calm: boolean; sound: boolean; lang: string; currency: string };
   tutorialDone: boolean;
   daily: DailyState;
   casino: CasinoState;
@@ -91,7 +91,7 @@ export function newProfile(name: string, pin: string, now: number): Profile {
   return {
     id: `p${now.toString(36)}${Math.floor(Math.random() * 1e6).toString(36)}`,
     name, pin, balance: START_BALANCE, xp: 0, stats: emptyStats(), achievements: {},
-    settings: { hints: true, calm: false, lang: 'fi', currency: 'USD' }, tutorialDone: false, daily: emptyDaily(), casino: emptyCasino(), createdAt: now,
+    settings: { hints: true, calm: false, sound: true, lang: 'fi', currency: 'USD' }, tutorialDone: false, daily: emptyDaily(), casino: emptyCasino(), createdAt: now,
   };
 }
 

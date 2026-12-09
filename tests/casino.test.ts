@@ -164,3 +164,28 @@ describe('language and currency', () => {
     expect(new Set(codes).size).toBe(codes.length);
   });
 });
+
+import { spinTicks, tones } from '../src/ui/sound';
+
+describe('roulette sounds', () => {
+  it('uses only the requested pitches', () => {
+    const allowed = [174, 285, 396, 432, 528, 639, 963];
+    for (const name of ['click', 'spin', 'win', 'lose'] as const)
+      for (const tone of tones(name)) {
+        expect(allowed, name).toContain(tone.hz);
+        expect(tone.gain).toBeLessThanOrEqual(0.2);
+      }
+  });
+  it('gives each event its own sound', () => {
+    expect(tones('click')).toHaveLength(1);
+    expect(tones('win').map((t) => t.hz)).toEqual([432, 528, 639, 963]);
+    expect(tones('lose').map((t) => t.hz)).toEqual([432, 396, 285, 174]);
+    expect(tones('spin').length).toBeGreaterThan(20);
+  });
+  it('slows the ball ticks down and stops before the wheel does', () => {
+    const ticks = spinTicks(4600);
+    for (let i = 2; i < ticks.length; i++) expect(ticks[i] - ticks[i - 1]).toBeGreaterThan(ticks[i - 1] - ticks[i - 2] - 0.002);
+    expect(ticks[ticks.length - 1]).toBeLessThan(4.6);
+    expect(Math.max(...tones('spin', 4600).map((t) => t.at + t.dur))).toBeLessThanOrEqual(4.6 + 1e-9);
+  });
+});
