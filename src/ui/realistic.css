@@ -146,3 +146,20 @@
 /* Corner letters sit above the figure; isolation keeps them from showing through the next card in the fan */
 .card { isolation: isolate; }
 .card-corner { z-index: 1; }
+
+/* Bigger green table on screens that have the room */
+/* Before the deal the table fills the height that is free above the betting panel, and the card places grow with it. */
+.table:not(.roulette) .felt.idle { min-height: max(170px, calc(100dvh - 500px)); --cw: clamp(40px, calc((100dvh - 500px) / 4.6), 84px); justify-content: space-evenly; }
+/* Short windows: smaller cards in play, so the action buttons do not cover the player's hand. */
+@media (max-height: 640px) {
+  .table:not(.roulette) .felt:not(.idle) > .seat { --cw: 38px; }
+  .hands.count-1 { --cw: 42px; }
+  .hands.count-2 { --cw: 40px; }
+}
+@media (min-height: 720px) {
+  .table:not(.roulette) .felt:not(.idle) { gap: 8px; padding: 14px 8px 30px; }
+  .table:not(.roulette) .felt:not(.idle) > .seat { --cw: 62px; }
+  .hands.count-1 { --cw: 68px; }
+  .hands.count-2 { --cw: 60px; }
+  .hands.count-3 { --cw: 50px; }
+}
