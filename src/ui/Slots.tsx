@@ -37,17 +37,22 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
 
   return (
     <div className="page game slots" style={{ ['--hue' as string]: theme.hue }}>
-      <h1>{t(theme.name)}</h1>
-      <div className={spinning ? 'reels spinning' : 'reels'} role="img" aria-label={t(spinning ? t('Kelat pyörivät') : 'Kelat')}>
-        {grid.map((reel, r) => (
-          <div key={`${spins}-${r}`} className="reel" style={{ ['--i' as string]: r }}>
-            {reel.map((symbol, row) => (
-              <span key={row} className={winning.has(`${r}-${row}`) ? 'cell win' : 'cell'}>
-                {theme.symbols[symbol]}
-              </span>
+      <div className="cabinet">
+        <div className="cabinet-inner">
+          <h1>{t(theme.name)}</h1>
+          <p className="cabinet-orn" aria-hidden="true">◆ SALOON 21 ◆</p>
+          <div className={spinning ? 'reels spinning' : 'reels'} role="img" aria-label={t(spinning ? t('Kelat pyörivät') : 'Kelat')}>
+            {grid.map((reel, r) => (
+              <div key={`${spins}-${r}`} className="reel" style={{ ['--i' as string]: r }}>
+                {reel.map((symbol, row) => (
+                  <span key={row} className={winning.has(`${r}-${row}`) ? 'cell win' : 'cell'}>
+                    {theme.symbols[symbol]}
+                  </span>
+                ))}
+              </div>
             ))}
           </div>
-        ))}
+        </div>
       </div>
       <p className={`result-line ${result ? (result.total > 0 ? 'won' : 'lost') : ''}`} aria-live="polite">
         {spinning ? t('Pyörii…') : result ? (result.total > 0 ? t('Voitit {0} ({1} linjaa)', money(result.total), result.wins.length) : t('Ei voittoa tällä kertaa')) : t('Valitse panos ja pyöräytä')}
