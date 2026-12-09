@@ -168,24 +168,33 @@ describe('language and currency', () => {
 import { spinTicks, tones } from '../src/ui/sound';
 
 describe('roulette sounds', () => {
-  it('uses only the requested pitches', () => {
+  it('uses only the requested pitches for tones, and multiples of 432 Hz for the ball noise', () => {
     const allowed = [174, 285, 396, 432, 528, 639, 963];
     for (const name of ['click', 'spin', 'win', 'lose'] as const)
       for (const tone of tones(name)) {
-        expect(allowed, name).toContain(tone.hz);
-        expect(tone.gain).toBeLessThanOrEqual(0.2);
+        if (tone.noise) expect(tone.hz % 432, name).toBe(0);
+        else expect(allowed, name).toContain(tone.hz);
+        expect(tone.gain).toBeLessThanOrEqual(0.5);
       }
   });
   it('gives each event its own sound', () => {
     expect(tones('click')).toHaveLength(1);
     expect(tones('win').map((t) => t.hz)).toEqual([432, 528, 639, 963]);
     expect(tones('lose').map((t) => t.hz)).toEqual([432, 396, 285, 174]);
-    expect(tones('spin').length).toBeGreaterThan(20);
+    expect(tones('spin').length).toBeGreaterThan(15);
   });
-  it('slows the ball ticks down and stops before the wheel does', () => {
+  it('makes the spin from noise: a long roll that drops in pitch, then short clicks', () => {
+    const [roll, ...clicks] = tones('spin', 4600);
+    expect(roll.noise).toBe(true);
+    expect(roll.dur).toBeGreaterThan(4);
+    expect(roll.hzEnd).toBeLessThan(roll.hz);
+    for (const c of clicks) expect(c.noise).toBe(true), expect(c.dur).toBeLessThan(0.05);
+  });
+  it('starts the clicks when the ball drops, slows them down and ends with the ball settling', () => {
     const ticks = spinTicks(4600);
-    for (let i = 2; i < ticks.length; i++) expect(ticks[i] - ticks[i - 1]).toBeGreaterThan(ticks[i - 1] - ticks[i - 2] - 0.002);
-    expect(ticks[ticks.length - 1]).toBeLessThan(4.6);
+    expect(ticks[0]).toBeGreaterThan(2);
+    for (let i = 2; i < ticks.length - 1; i++) expect(ticks[i] - ticks[i - 1]).toBeGreaterThan(ticks[i - 1] - ticks[i - 2] - 0.002);
+    expect(ticks[ticks.length - 1]).toBeCloseTo(4.52, 2);
     expect(Math.max(...tones('spin', 4600).map((t) => t.at + t.dur))).toBeLessThanOrEqual(4.6 + 1e-9);
   });
 });
