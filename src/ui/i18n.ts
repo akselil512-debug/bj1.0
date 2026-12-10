@@ -64,6 +64,7 @@ const ROWS: string[][] = [
   ['taso', 'level', 'nivå', 'tase', 'nivå'],
   ['Kieli', 'Language', 'Språk', 'Keel', 'Språk'],
   ['Valuutta', 'Currency', 'Valuta', 'Valuuta', 'Valuta'],
+  ['Vaihda valuutta', 'Change currency', 'Byt valuta', 'Vaheta valuutat', 'Bytt valuta'],
   ['Valuutta vaihtaa vain rahan merkin. Summia ei muunneta, koska kyse on pelirahasta.', 'The currency only changes the money sign. Amounts are not converted, because this is play money.', 'Valutan ändrar bara valutatecknet. Beloppen räknas inte om, eftersom det är låtsaspengar.', 'Valuuta muudab ainult rahamärki. Summasid ei teisendata, sest see on mänguraha.', 'Valutaen endrer bare valutategnet. Beløpene regnes ikke om, fordi dette er lekepenger.'],
   // Sign-in page
   ['Käyttäjätunnus', 'Username', 'Användarnamn', 'Kasutajanimi', 'Brukernavn'],

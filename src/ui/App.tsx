@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect, useMemo, useState } from 'react';
+import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { levelFor, Profile, titleFor, Update } from '../game/progress';
 import { loadProfiles, safeStore, saveProfiles } from '../game/storage';
 import { Gate } from './Gate';
@@ -11,7 +11,7 @@ import { SLOT_THEMES } from './catalog';
 import { Roulette } from './Roulette';
 import { Wheel } from './Wheel';
 import { ProfileScreen, RulesScreen, SettingsScreen } from './Screens';
-import { isLang, LANGS, money, setLocale, t } from './i18n';
+import { currencyName, isLang, LANGS, money, setLocale, t } from './i18n';
 
 export type Screen = 'lobby' | 'table' | 'roulette' | 'wheel' | 'profile' | 'wallet' | 'rules' | 'settings' | 'slots' | 'dice' | 'mines' | 'plinko' | 'crash';
 
@@ -20,6 +20,63 @@ const icon = (paths: ReactNode) => (
     {paths}
   </svg>
 );
+
+/** The four currencies offered straight from the Net worth plate. The wallet has the full list. */
+const QUICK_CURRENCIES = [
+  { code: 'EUR', sign: '€' },
+  { code: 'USD', sign: '$' },
+  { code: 'SEK', sign: 'kr' },
+  { code: 'NOK', sign: 'kr' },
+];
+
+/** Net worth plate. Tapping it opens a small menu for the money sign. */
+function NetWorth({ balance, currency, onPick }: { balance: number; currency: string; onPick: (code: string) => void }) {
+  const [open, setOpen] = useState(false);
+  const wrap = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: PointerEvent) => {
+      if (!wrap.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', outside);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', outside);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  return (
+    <div className="balance-wrap" ref={wrap}>
+      <button className="balance" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <span className="balance-label">Net worth</span>
+        <span className="balance-value">{money(balance)}</span>
+        <span className="sr-only">. {t('Vaihda valuutta')}</span>
+      </button>
+      {open && (
+        <div className="currency-menu" role="group" aria-label={t('Valuutta')}>
+          {QUICK_CURRENCIES.map((c) => (
+            <button
+              key={c.code}
+              className={currency === c.code ? 'currency-option active' : 'currency-option'}
+              aria-pressed={currency === c.code}
+              onClick={() => {
+                onPick(c.code);
+                setOpen(false);
+              }}
+            >
+              <span className="currency-sign" aria-hidden="true">{c.sign}</span>
+              <span className="currency-name">{currencyName(c.code)}</span>
+              <span className="currency-code">{c.code}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 const NAV: { id: Screen; label: string; icon: ReactNode }[] = [
   { id: 'lobby', label: 'Aula', icon: icon(<path d="M3 11 L12 3 L21 11 M5 10 V20 H19 V10" />) },
@@ -141,10 +198,7 @@ export function App() {
             </option>
           ))}
         </select>
-        <div className="balance" aria-label={`Net worth ${money(balance)}`}>
-          <span className="balance-label">Net worth</span>
-          <span className="balance-value">{money(balance)}</span>
-        </div>
+        <NetWorth balance={balance} currency={profile.settings.currency} onPick={(currency) => saveProfile({ ...profile, settings: { ...profile.settings, currency } })} />
       </header>
 
       <main className="main">

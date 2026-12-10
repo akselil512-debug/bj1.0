@@ -234,6 +234,18 @@ test('language and currency can be changed', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('button', { name: 'Lobby', exact: true })).toBeVisible();
   await expect(page.locator('.balance-value')).toHaveText(/€/);
+  // The Net worth plate opens a quick menu with euro, dollar and Swedish and Norwegian kronor.
+  await page.locator('button.balance').click();
+  const menu = page.getByRole('group', { name: 'Currency' });
+  await expect(menu.getByRole('button')).toHaveCount(4);
+  await expect(menu.getByRole('button', { name: /EUR/ })).toHaveAttribute('aria-pressed', 'true');
+  expect(await axeViolations(page)).toEqual([]);
+  await menu.getByRole('button', { name: /SEK/ }).click();
+  await expect(menu).toBeHidden();
+  await expect(page.locator('.balance-value')).toHaveText(/kr|SEK/);
+  await page.locator('button.balance').click();
+  await page.getByRole('group', { name: 'Currency' }).getByRole('button', { name: /USD/ }).click();
+  await expect(page.locator('.balance-value')).toHaveText(/\$/);
   for (const lang of ['sv', 'et', 'no', 'fi']) {
     await page.getByLabel(/Kieli|Language|Språk|Keel/).selectOption(lang);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), lang).toBe(true);
