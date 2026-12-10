@@ -1,6 +1,7 @@
 // Saving profiles on the device and moving them between devices with a transfer code.
 
 import { emptyStats, HISTORY_LIMIT, Profile } from './progress';
+import { validSecret } from './auth';
 import { emptyDaily } from './daily';
 
 const KEY = 'saloon21.v1';
@@ -65,7 +66,8 @@ export const validPin = (pin: string) => /^\d{3}$/.test(pin);
 function normalize(raw: any): Profile | null {
   if (!raw || typeof raw !== 'object') return null;
   if (typeof raw.name !== 'string' || !validName(raw.name)) return null;
-  if (typeof raw.pin !== 'string' || !validPin(raw.pin)) return null;
+  const secret = validSecret(raw.secret) ? { salt: raw.secret.salt, hash: raw.secret.hash } : undefined;
+  if (typeof raw.pin !== 'string' || !(validPin(raw.pin) || (raw.pin === '' && secret))) return null;
   if (!isCount(raw.balance) || !isCount(raw.xp)) return null;
   const stats = emptyStats();
   if (raw.stats && typeof raw.stats === 'object') {
@@ -83,6 +85,7 @@ function normalize(raw: any): Profile | null {
     id: typeof raw.id === 'string' && raw.id ? raw.id : `p${Date.now().toString(36)}`,
     name: raw.name.trim(),
     pin: raw.pin,
+    ...(secret ? { secret } : {}),
     balance: raw.balance,
     xp: raw.xp,
     stats,

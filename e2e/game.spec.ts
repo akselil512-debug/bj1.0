@@ -1,10 +1,24 @@
 import { expect, Page, test } from '@playwright/test';
 
+// Synthetic test value, not a real password.
+const PASSWORD = 'testi-salasana';
+
+async function signOut(page: Page) {
+  await page.evaluate(() => localStorage.setItem('saloon21.session', ''));
+  await page.reload();
+}
+
+async function signIn(page: Page, password = PASSWORD) {
+  await page.getByLabel('Käyttäjätunnus').fill('Testaaja');
+  await page.getByLabel('Salasana').fill(password);
+  await page.getByRole('button', { name: 'Kirjaudu sisään' }).click();
+}
+
 async function enter(page: Page, name = 'Testaaja') {
   await page.goto('/');
-  await page.getByLabel('Nimimerkki').fill(name);
-  await page.getByLabel('Kolminumeroinen koodi').fill('123');
-  await page.getByRole('button', { name: 'Astu saluunaan' }).click();
+  await page.getByLabel('Käyttäjätunnus').fill(name);
+  await page.getByLabel('Salasana').fill(PASSWORD);
+  await page.getByRole('button', { name: 'Luo tili' }).click();
   await page.getByRole('button', { name: 'Istu pöytään' }).click();
   await expect(page.getByRole('button', { name: 'Jaa kortit' })).toBeVisible();
 }
@@ -85,9 +99,6 @@ test('the daily wheel gives one free spin a day', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'Seuraava pyöräytys huomenna' })).toBeDisabled();
   await expect(page.locator('.balance-value')).not.toHaveText('100 000 $');
   await page.reload();
-  await page.getByRole('button', { name: 'Testaaja' }).click();
-  await page.getByLabel('Kolminumeroinen koodi').fill('123');
-  await page.getByRole('button', { name: 'Avaa profiili' }).click();
   await expect(page.getByText('Pyöräytetty tänään')).toBeVisible();
 });
 
@@ -106,13 +117,13 @@ test('progress survives a reload and moves with a transfer code', async ({ page 
   await page.getByRole('button', { name: 'Luo siirtokoodi' }).click();
   const code = await page.getByLabel('Siirtokoodi').inputValue();
 
+  // "Remember me" keeps the player signed in over a reload.
   await page.reload();
-  await page.getByRole('button', { name: 'Testaaja' }).click();
-  await page.getByLabel('Kolminumeroinen koodi').fill('999');
-  await page.getByRole('button', { name: 'Avaa profiili' }).click();
-  await expect(page.getByRole('alert')).toContainText('Väärä koodi');
-  await page.getByLabel('Kolminumeroinen koodi').fill('123');
-  await page.getByRole('button', { name: 'Avaa profiili' }).click();
+  await expect(page.locator('.brand-sub')).toContainText('Testaaja');
+  await signOut(page);
+  await signIn(page, 'vaara-salasana');
+  await expect(page.getByRole('alert')).toContainText('Väärä käyttäjätunnus tai salasana');
+  await signIn(page);
   await page.getByRole('button', { name: 'Profiili', exact: true }).click();
   await expect(page.locator('.stats')).toContainText('Pelatut kädet');
 
@@ -221,9 +232,6 @@ test('language and currency can be changed', async ({ page }) => {
   await expect(page.locator('.balance-value')).toHaveText(/€/);
   expect(await axeViolations(page)).toEqual([]);
   await page.reload();
-  await page.getByRole('button', { name: 'Testaaja' }).click();
-  await page.getByLabel('Kolminumeroinen koodi').fill('123');
-  await page.getByRole('button', { name: 'Avaa profiili' }).click();
   await expect(page.getByRole('button', { name: 'Lobby', exact: true })).toBeVisible();
   await expect(page.locator('.balance-value')).toHaveText(/€/);
   for (const lang of ['sv', 'et', 'no', 'fi']) {

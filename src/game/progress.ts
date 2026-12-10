@@ -5,6 +5,7 @@ import type { Round } from './engine';
 import { roundNet } from './engine';
 import { DailyState, emptyDaily, WheelResult } from './daily';
 import type { SpinResult } from './roulette';
+import type { Secret } from './auth';
 
 export const START_BALANCE = 100_000;
 
@@ -44,7 +45,8 @@ export interface Stats {
 export interface Profile {
   id: string;
   name: string;
-  pin: string; // three digits; a convenience lock, not a security mechanism
+  pin: string; // three digits on profiles made before passwords; empty when `secret` is set
+  secret?: Secret; // salted hash of the account password, see auth.ts
   balance: number;
   xp: number;
   stats: Stats;

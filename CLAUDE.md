@@ -90,7 +90,7 @@ Projektikohtaiset säännöt:
 ## 8. Tietoturva
 
 - Henkilötiedot: ei käsitellä. Nimimerkki tallentuu vain pelaajan omalle laitteelle.
-- Kirjautuminen: ei varsinaista kirjautumista. Profiililla on nimimerkki ja 3-numeroinen koodi, joka on mukavuuslukko, ei turvamekanismi.
+- Kirjautuminen: käyttäjätunnus ja salasana (6–64 merkkiä). Salasanasta tallennetaan laitteelle vain suolattu tiiviste (PBKDF2-SHA256, 100 000 kierrosta, `src/game/auth.ts`). Palvelinta ei ole, joten tämä on mukavuuslukko, ei turvamekanismi: laitteen haltija pääsee selaimen tallennustilaan, eikä salasanaa voi palauttaa. Vanhat profiilit kirjautuvat 3-numeroisella koodillaan.
 - Roolit: pelaaja
 - Salaisuudet: ei tällä hetkellä. Jos niitä tulee, ne säilytetään GitHub Actionsin salaisuuksissa ja ympäristömuuttujissa. `.env` ei koskaan versionhallintaan.
 - Sitovat vaatimukset: ei ole pelirahaversiossa
@@ -191,6 +191,7 @@ Päätökset:
 | 2026-12-09 | Käyttäjä halusi pyöräytykseen todenmukaisemman äänen (oikean kuulan naksutus). Pyöräytysääni tehdään nyt suodatetusta kohinasta: kuulan vierintä kehällä (kaista liukuu 1728 → 432 Hz ja vaimenee) ja lyhyet kovat naksaukset, kun kuula putoaa ja pomppii lokeroiden väliseinillä, hidastuen ja päättyen yhteen pysähdysnaksaukseen. Napin, voiton ja tappion äänet ovat ennallaan. |
 | 2026-12-09 | Käyttäjä halusi vihreän blackjack-pöydän isommaksi. Ennen jakoa pöytä täyttää nyt panospaneelin yläpuolelle jäävän vapaan korkeuden ja korttipaikat kasvavat sen mukana; pelin aikana kortit ovat isompia, kun ikkuna on vähintään 720 px korkea. Matalissa ikkunoissa (alle 640 px) kortit ovat pienempiä, jotta toimintonapit eivät peitä pelaajan kättä. Matalassa ikkunassa pöytä ei voi kasvaa ilman vieritystä. |
 | 2026-12-09 | Kolikkopelien ulkoasu: käyttäjä valitsi kolmesta vaihtoehdosta kolmannen ("den tredje, den längst höger"), jonka Doc tulkitsi vaihtoehdoksi C, Royal Gold. Kaikki 20 slottia saivat kiillotetun kultakehyksen, pelin omalla värillä sävytetyn samettitaustan, norsunluunväriset kelat ja kultareunaiset voittoruudut. Vaihtoehdot A (Classic Cabinet) ja B (Neon Night) jäivät toteuttamatta. |
+| 2026-12-10 | Kirjautumissivu uusittiin käyttäjän valitsemalla mallilla B ("Den i mitten är bra"): viisi lippunappia kielelle (kieli muistetaan laitteella jo ennen kirjautumista), kultainen 21-merkki, välilehdet Kirjaudu / Uusi tili, käyttäjätunnus ja salasana (näytä/piilota), "Muista minut tällä laitteella" ja tuonti siirtokoodilla. Kolminumeroinen koodi korvattiin salasanalla, josta tallennetaan vain suolattu PBKDF2-tiiviste; vanhat profiilit käyttävät koodiaan salasanana. Turvallisuuteen vaikuttava muutos (tietoturvasääntö 4): tuoteomistajan katselmoitava. Selaintestien kirjautumisaskeleet muutettiin, koska vaatimus muuttui. Kirjautumissivu on käännetty kaikille viidelle kielelle (Docin käännökset, ei tarkistettu). |
 
 Tilanne 2026-12-04 ilta: kasinon vaihe 1 sekä kieli- ja valuuttavalinta on julkaistu (90 yksikkötestiä ja 10 selaintestiä läpi).
 

@@ -44,11 +44,18 @@ interface Toast {
 }
 
 const store = safeStore();
+const SESSION_KEY = 'saloon21.session';
 let toastId = 0;
 
 export function App() {
   const [profiles, setProfiles] = useState<Profile[]>(() => loadProfiles(store));
-  const [activeId, setActiveId] = useState<string | null>(null);
+  // "Remember me" keeps the signed-in profile's id on the device.
+  const [activeId, setActiveIdState] = useState<string | null>(() => store.getItem(SESSION_KEY) || null);
+  const setActiveId = (id: string | null, remember = false) => {
+    if (id && remember) store.setItem(SESSION_KEY, id);
+    else store.setItem(SESSION_KEY, '');
+    setActiveIdState(id);
+  };
   const [screen, setScreen] = useState<Screen>('lobby');
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [liveBalance, setLiveBalance] = useState<number | null>(null);
@@ -94,9 +101,9 @@ export function App() {
       <div className="app">
         <Gate
           profiles={profiles}
-          onEnter={(p) => {
+          onEnter={(p, remember) => {
             saveProfile(p);
-            setActiveId(p.id);
+            setActiveId(p.id, remember);
             setScreen('lobby');
           }}
         />
