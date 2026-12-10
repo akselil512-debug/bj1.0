@@ -1,5 +1,5 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { levelFor, Profile, titleFor, Update } from '../game/progress';
+import { levelFor, Profile, titleFor, Update, vipFor } from '../game/progress';
 import { loadProfiles, safeStore, saveProfiles } from '../game/storage';
 import { Gate } from './Gate';
 import { Table } from './Table';
@@ -178,12 +178,16 @@ export function App() {
   };
 
   return (
-    <div className={`app with-nav ${profile.settings.calm ? 'calm' : ''}`}>
+    <div className={`app with-nav ${profile.settings.calm ? 'calm' : ''} ${screen === 'table' ? 'on-table' : ''}`}>
       <header className="topbar">
         <div className="brand">
           <span className="brand-name">Saloon 21</span>
           <span className="brand-sub">
-            {profile.name} · {t('taso')} {level} · {titleFor(level)}
+            <span className="vip-chip">{t(vipFor(profile.xp).name)}</span>
+            <span className="brand-who">
+              {profile.name}
+              <span className="brand-more"> · {t('taso')} {level} · {titleFor(level)}</span>
+            </span>
           </span>
         </div>
         <select
@@ -199,6 +203,9 @@ export function App() {
           ))}
         </select>
         <NetWorth balance={balance} currency={profile.settings.currency} onPick={(currency) => saveProfile({ ...profile, settings: { ...profile.settings, currency } })} />
+        <button className="avatar" aria-label={t('Oma profiili')} onClick={() => setScreen('profile')}>
+          <span aria-hidden="true">{profile.name.trim().charAt(0).toUpperCase()}</span>
+        </button>
       </header>
 
       <main className="main">

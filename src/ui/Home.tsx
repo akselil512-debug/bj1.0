@@ -60,12 +60,15 @@ export function Home({ profile, profiles, open, onSave }: Props) {
   return (
     <div className="page home">
       <section className="banner">
+        <div className="particles" aria-hidden="true">
+          <i /><i /><i /><i /><i /><i /><i /><i />
+        </div>
         <span className="eyebrow">{t('Demokasino · vain pelirahaa')}</span>
         <h1>WELCOME TO SALOON 21</h1>
         <p className="note">{t('Slotit, pöytäpelit ja pikapelit yhdessä paikassa.')}</p>
         <div className="banner-actions">
           <button className="btn primary" onClick={() => open('blackjack')}>{t('Istu pöytään')}</button>
-          <button className="btn" onClick={() => open('wheel')}>{wheelReady ? t('Hae päivän bonus') : t('Pyöräytetty tänään')}</button>
+          <button className="btn glass" onClick={() => open('wheel')}>{wheelReady ? t('Hae päivän bonus') : t('Pyöräytetty tänään')}</button>
         </div>
       </section>
 
