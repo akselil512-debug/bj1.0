@@ -21,14 +21,14 @@ describe('Hold & Win bonus', () => {
   it('has the exact figures that are recorded in docs/casino-math.md', () => {
     const m = holdWinMath();
     expect(m.coinValue).toBeCloseTo(1.67995, 10);
-    expect(1 / m.trigger).toBeCloseTo(345.8, 1); // one spin in about 346 starts the bonus
-    expect(m.averageBonus).toBeCloseTo(15.16, 2);
-    expect(m.rtp * 100).toBeCloseTo(4.386, 3);
-    expect((slotRtp() + m.rtp) * 100).toBeCloseTo(99.07, 1); // whole slot with the bonus stays under 100 %
-    expect(slotRtp() + m.rtp).toBeLessThan(1);
+    expect(1 / m.trigger).toBeCloseTo(100.3, 1); // the owner asked for a bonus about every 100 spins
+    expect(m.averageBonus).toBeCloseTo(15.218, 3);
+    expect(m.rtp * 100).toBeCloseTo(15.176, 3);
+    // With a bonus this frequent and the prizes unchanged, the slot pays back more than it takes in.
+    expect((slotRtp() + m.rtp) * 100).toBeCloseTo(109.87, 2);
     expect(m.buyValue).toBeCloseTo(15.018, 3);
     expect(m.buyRtp * 100).toBeCloseTo(93.86, 2); // buying costs 16 bets and returns 15.018 on average
-    expect(1 / m.grandPerSpin).toBeGreaterThan(300_000_000);
+    expect(1 / m.grandPerSpin / 1e6).toBeCloseTo(111.6, 1); // a Grand coin about once in 112 million spins
   });
   it('pays up to a million times the bet from one coin, and the weights add up', () => {
     expect(Math.max(...HW_VALUES.map((v) => v.mult))).toBe(1_000_000);

@@ -9,8 +9,8 @@
 import type { Rng } from './casino';
 
 export const HW_CELLS = 15;
-/** Chance that one position carries a coin on a normal spin. */
-export const HW_COIN_CHANCE = 0.105;
+/** Chance that one position carries a coin on a normal spin. 0.1345 starts the bonus once in about 100 spins. */
+export const HW_COIN_CHANCE = 0.1345;
 /** Coins needed on one spin to start the bonus. */
 export const HW_TRIGGER = 6;
 export const HW_RESPINS = 3;

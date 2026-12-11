@@ -34,7 +34,7 @@ Only the Kultakuume slot has this bonus. The other 19 slots still share the base
 
 Rules:
 
-- On a normal spin each of the 15 positions carries a gold coin with probability 0.105, independently of the symbols. Coins do not change the line wins.
+- On a normal spin each of the 15 positions carries a gold coin with probability 0.1345, independently of the symbols. Coins do not change the line wins.
 - Six or more coins on one spin start the bonus. The coins lock and each shows a prize.
 - The player gets 3 respins. On a respin every empty position lands a coin with probability 0.06. Any new coin sets the respins back to 3.
 - The bonus ends when the respins run out or all 15 positions are full. A full grid doubles every prize.
@@ -57,10 +57,10 @@ Coin prizes (multiples of the bet, weights out of 10 000 000):
 Computed figures:
 
 - Average prize of one coin: 1.67995 bets.
-- Chance that a spin starts the bonus: 0.28922 %, one spin in 345.8 (binomial, 15 positions, 6 or more).
-- Average prize of a triggered bonus: 15.165 bets. The final coin count comes from an exact recursion over (coins on the grid, respins left).
-- The bonus adds 4.386 % to the return. Base game 94.69 % + bonus 4.39 % = 99.07 % in total.
-- A Grand coin (1 000 000 x) lands on average once in 386 million spins.
+- Chance that a spin starts the bonus: 0.99724 %, one spin in 100.3 (binomial, 15 positions, 6 or more). The product owner asked for a bonus about every 100 spins on 2026-12-11; the first version used 0.105 and one spin in 345.8.
+- Average prize of a triggered bonus: 15.218 bets. The final coin count comes from an exact recursion over (coins on the grid, respins left).
+- The bonus adds 15.176 % to the return. Base game 94.69 % + bonus 15.18 % = 109.87 % in total. The slot therefore pays back more than it takes in: the prizes were kept as they were when the bonus was made more frequent. To get back under 100 % the coin prizes would have to be about a third of what they are.
+- A Grand coin (1 000 000 x) lands on average once in 112 million spins.
 - A bought bonus is worth 15.018 bets on average and costs 16, so it returns 93.86 %. About one bought bonus in 216 fills the grid.
 
 A spin or a bonus is decided when it starts and paid when its animation ends. If the player leaves the slot in the middle, it is paid at once, so leaving cannot undo a result.
