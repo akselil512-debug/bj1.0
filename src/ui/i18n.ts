@@ -1,12 +1,15 @@
 // Language and currency for the interface. Finnish is the source language: the Finnish text is the key.
 // A missing translation falls back to English and then to Finnish.
 
+import { RU } from './i18n-ru';
+
 export const LANGS = [
   { id: 'fi', flag: '🇫🇮', name: 'Suomi' },
   { id: 'en', flag: '🇬🇧', name: 'English' },
   { id: 'sv', flag: '🇸🇪', name: 'Svenska' },
   { id: 'et', flag: '🇪🇪', name: 'Eesti' },
   { id: 'no', flag: '🇳🇴', name: 'Norsk' },
+  { id: 'ru', flag: '🇷🇺', name: 'Русский' },
 ] as const;
 export type Lang = (typeof LANGS)[number]['id'];
 export const isLang = (x: unknown): x is Lang => LANGS.some((l) => l.id === x);
@@ -241,12 +244,13 @@ const ROWS: string[][] = [
   ['Näkyvissä {0} viimeisintä tapahtumaa, joista bonuksia {1}.', 'Showing the latest {0} transactions, {1} of them bonuses.', 'Visar de senaste {0} transaktionerna, varav {1} bonusar.', 'Kuvatud on {0} viimast tehingut, neist {1} boonused.', 'Viser de siste {0} transaksjonene, hvorav {1} bonuser.'],
 ];
 
-const INDEX: Record<Lang, number> = { fi: 0, en: 1, sv: 2, et: 3, no: 4 };
+// Russian lives in its own file (i18n-ru.ts), keyed by the Finnish text, so it has no column in ROWS.
+const INDEX: Record<Lang, number> = { fi: 0, en: 1, sv: 2, et: 3, no: 4, ru: 1 };
 const TABLE = new Map(ROWS.map((row) => [row[0], row]));
 
 /** Translates a Finnish interface text. `{0}`, `{1}` are replaced by the extra arguments. */
 export function t(fi: string, ...args: (string | number)[]): string {
   const row = TABLE.get(fi);
-  const text = (row && (row[INDEX[lang]] || row[1])) || fi;
+  const text = (lang === 'ru' && RU[fi]) || (row && (row[INDEX[lang]] || row[1])) || fi;
   return args.length ? text.replace(/\{(\d)\}/g, (_, i) => String(args[Number(i)])) : text;
 }

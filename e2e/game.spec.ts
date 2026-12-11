@@ -259,8 +259,12 @@ test('language and currency can be changed', async ({ page }) => {
   expect(await axeViolations(page)).toEqual([]);
   await page.keyboard.press('Escape');
   await page.getByRole('button', { name: 'Lobby', exact: true }).click();
-  for (const lang of ['sv', 'et', 'no', 'fi']) {
-    await page.getByLabel(/Kieli|Language|Språk|Keel/).selectOption(lang);
+  for (const lang of ['sv', 'et', 'no', 'ru', 'fi']) {
+    await page.getByLabel(/Kieli|Language|Språk|Keel|Язык/).selectOption(lang);
+    if (lang === 'ru') {
+      await expect(page.getByRole('button', { name: 'Лобби', exact: true })).toBeVisible();
+      expect(await axeViolations(page)).toEqual([]);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), lang).toBe(true);
   }
   await expect(page.getByRole('button', { name: 'Aula', exact: true })).toBeVisible();

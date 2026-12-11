@@ -162,7 +162,7 @@ select { min-height: 44px; border-radius: 10px; border: 1px solid var(--wood-lin
 
 /* Sign-in page: classic login with username and password */
 .gate { max-width: 440px; margin: 0 auto; min-height: 100dvh; padding: 14px 4px 20px; gap: 16px; align-items: stretch; }
-.gate-flags { display: flex; justify-content: center; gap: 8px; }
+.gate-flags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .gate-flag { width: 46px; height: 46px; display: grid; place-items: center; border-radius: 50%; font-size: 1.5rem; cursor: pointer; background: oklch(0.21 0.06 300); border: 1.5px solid var(--wood-line); transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s; }
 .gate-flag:hover { transform: translateY(-2px); }
 .gate-flag.active { border-color: var(--gold); box-shadow: 0 0 14px oklch(0.82 0.14 85 / 0.5); }

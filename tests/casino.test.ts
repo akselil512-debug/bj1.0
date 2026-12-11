@@ -135,12 +135,16 @@ describe('language and currency', () => {
     expect(t('Tuntematon teksti')).toBe('Tuntematon teksti');
   });
   it('translates into every offered language and fills in values', () => {
-    expect(LANGS.map((l) => l.id)).toEqual(['fi', 'en', 'sv', 'et', 'no']);
+    expect(LANGS.map((l) => l.id)).toEqual(['fi', 'en', 'sv', 'et', 'no', 'ru']);
     const wallet = { en: 'Wallet', sv: 'Plånbok', et: 'Rahakott', no: 'Lommebok' } as const;
     for (const [lang, word] of Object.entries(wallet)) {
       setLocale(lang as keyof typeof wallet, 'USD');
       expect(t('Lompakko')).toBe(word);
     }
+    setLocale('ru', 'USD');
+    expect(t('Lompakko')).toBe('Кошелёк');
+    expect(t('Löytyi {0} peliä', 3)).toBe('Найдено игр: 3');
+    expect(t('Tuntematon teksti')).toBe('Tuntematon teksti');
     setLocale('en', 'USD');
     expect(t('Löytyi {0} peliä', 3)).toBe('3 games found');
     setLocale('sv', 'USD');
