@@ -1,9 +1,46 @@
-import { useMemo, useState } from 'react';
+import { ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import { canSpin, dayKey } from '../game/daily';
 import { Profile, toggleFavourite, vipFor } from '../game/progress';
 import { convert } from '../game/rates';
 import { CATEGORIES, Category, GameInfo, GAMES } from './catalog';
 import { money, t } from './i18n';
+
+/**
+ * A row of glass cards in depth: the card in the middle is near, the others turn away and wait further back.
+ * Each card gets --x, its distance from the middle in card widths, and the styles do the rest.
+ */
+function Deck({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let frame = 0;
+    const place = () => {
+      frame = 0;
+      const middle = el.scrollLeft + el.clientWidth / 2;
+      for (const card of Array.from(el.children) as HTMLElement[]) {
+        const x = (card.offsetLeft + card.offsetWidth / 2 - middle) / card.offsetWidth;
+        card.style.setProperty('--x', Math.max(-2.5, Math.min(2.5, x)).toFixed(3));
+      }
+    };
+    const queue = () => {
+      if (!frame) frame = requestAnimationFrame(place);
+    };
+    place();
+    el.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('scroll', queue);
+      window.removeEventListener('resize', queue);
+    };
+  }, []);
+  return (
+    <div className="g-deck" ref={ref}>
+      {children}
+    </div>
+  );
+}
 
 interface Props {
   profile: Profile;
@@ -52,11 +89,11 @@ export function Home({ profile, profiles, open, onSave }: Props) {
       </div>
     );
   };
-  const section = (title: string, games: GameInfo[]) =>
+  const section = (title: string, games: GameInfo[], deck = false) =>
     games.length > 0 && (
-      <section className="g-section">
+      <section className={deck ? 'g-section deck' : 'g-section'}>
         <h2>{t(title)}</h2>
-        <div className="g-grid">{games.map(tile)}</div>
+        {deck ? <Deck>{games.map(tile)}</Deck> : <div className="g-grid">{games.map(tile)}</div>}
       </section>
     );
 
@@ -95,7 +132,7 @@ export function Home({ profile, profiles, open, onSave }: Props) {
       ) : (
         <>
           {section('Suosikkisi', GAMES.filter((g) => favourites.includes(g.id)))}
-          {section('Suosituimmat pelit', GAMES.filter((g) => g.tag === 'hot'))}
+          {section('Suosituimmat pelit', GAMES.filter((g) => g.tag === 'hot'), true)}
           {section('Uudet pelit', GAMES.filter((g) => g.tag === 'new'))}
           <section className="panel bonus-panel">
             <h2>{t('Bonukset')}</h2>

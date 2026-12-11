@@ -323,3 +323,23 @@ test('blackjack has chips up to 200k', async ({ page }) => {
   expect(await axeViolations(page)).toEqual([]);
 });
 
+test('the most popular games are a deck of glass cards in depth', async ({ page }) => {
+  await enter(page);
+  await page.getByRole('button', { name: 'Aula', exact: true }).click();
+  const cards = page.locator('.g-deck .g-tile');
+  await expect(cards).toHaveCount(6);
+  const depth = (i: number) => cards.nth(i).evaluate((el) => Number(getComputedStyle(el).getPropertyValue('--x')));
+  // The first card starts in the middle (near), and the next ones wait further back.
+  await expect.poll(async () => Math.abs(await depth(0))).toBeLessThan(0.2);
+  expect(await depth(1)).toBeGreaterThan(0.9);
+  // Swiping the deck brings another card to the middle.
+  await page.locator('.g-deck').evaluate((el) => el.scrollTo({ left: 198 * 2 }));
+  await expect.poll(async () => Math.abs(await depth(2))).toBeLessThan(0.2);
+  expect(await depth(0)).toBeLessThan(-1.5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await axeViolations(page)).toEqual([]);
+  // A card in the deck still opens its game.
+  await cards.nth(2).locator('.g-open').click();
+  await expect(page.locator('.dice-board')).toBeVisible();
+});
+
