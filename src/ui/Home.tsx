@@ -103,6 +103,11 @@ export function Home({ profile, profiles, open, onSave }: Props) {
         <div className="particles" aria-hidden="true">
           <i /><i /><i /><i /><i /><i /><i /><i />
         </div>
+        <div className="glassware" aria-hidden="true">
+          <span className="sun" />
+          <span className="pane a" />
+          <span className="pane b" />
+        </div>
         <span className="eyebrow">{t('Demokasino · vain pelirahaa')}</span>
         <h1>WELCOME TO SALOON 21</h1>
         <p className="note">{t('Slotit, pöytäpelit ja pikapelit yhdessä paikassa.')}</p>
