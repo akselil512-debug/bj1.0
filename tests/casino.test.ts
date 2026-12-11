@@ -126,7 +126,7 @@ describe('profile updates for casino games', () => {
   });
 });
 
-import { currencyCodes, LANGS, money, setLocale, t } from '../src/ui/i18n';
+import { LANGS, money, setLocale, t } from '../src/ui/i18n';
 
 describe('language and currency', () => {
   it('keeps Finnish as the default and falls back to it for unknown text', () => {
@@ -157,11 +157,61 @@ describe('language and currency', () => {
     expect(money(2500).replace(/\D/g, '')).toBe('2500');
     setLocale('fi', 'USD');
   });
-  it('offers the common currencies first and many more after them', () => {
-    const codes = currencyCodes();
+});
+
+import { changeCurrency, newProfile as freshProfile, refillIfBroke } from '../src/game/progress';
+import { convert, EUR_RATES, hasRate, rateCodes } from '../src/game/rates';
+
+describe('currency conversion', () => {
+  const inCurrency = (currency: string, balance: number) => {
+    const p = freshProfile('Testaaja', '123', 1);
+    return { ...p, balance, settings: { ...p.settings, currency } };
+  };
+  it('offers the common currencies first and only currencies that have a rate', () => {
+    const codes = rateCodes();
     expect(codes.slice(0, 4)).toEqual(['USD', 'EUR', 'SEK', 'NOK']);
-    expect(codes.length).toBeGreaterThan(100);
+    expect(codes.length).toBe(30);
     expect(new Set(codes).size).toBe(codes.length);
+    expect(codes.every(hasRate)).toBe(true);
+    expect(Object.values(EUR_RATES).every((r) => r > 0)).toBe(true);
+  });
+  it('turns 100 000 euros into about 1.1 million Swedish kronor and back', () => {
+    const sek = changeCurrency(inCurrency('EUR', 100_000), 'SEK');
+    expect(sek.settings.currency).toBe('SEK');
+    expect(sek.balance).toBe(1_127_450); // 100 000 x 11.2745
+    expect(changeCurrency(sek, 'EUR').balance).toBe(100_000);
+    expect(changeCurrency(inCurrency('EUR', 100_000), 'NOK').balance).toBe(1_064_800);
+    expect(changeCurrency(inCurrency('USD', 100_000), 'EUR').balance).toBe(92_123); // 100 000 / 1.0855, rounded down
+  });
+  it('never creates money when switching back and forth', () => {
+    for (const start of [1, 6, 99, 12_345, 100_000]) {
+      for (const [a, b] of [['SEK', 'EUR'], ['USD', 'JPY'], ['GBP', 'IDR'], ['NOK', 'CHF']]) {
+        let p = inCurrency(a, start);
+        for (let i = 0; i < 20; i++) p = changeCurrency(changeCurrency(p, b), a);
+        expect(p.balance).toBeLessThanOrEqual(start);
+      }
+    }
+  });
+  it('converts the wallet figures and the history with the balance', () => {
+    const p = inCurrency('EUR', 5_000);
+    p.stats.peakBalance = 100_000;
+    p.stats.biggestWin = 2_000;
+    p.casino.history = [{ t: 1, game: 'dice', net: -1_001 }];
+    const next = changeCurrency(p, 'SEK');
+    expect(next.stats.peakBalance).toBe(1_127_450);
+    expect(next.stats.biggestWin).toBe(22_549);
+    expect(next.casino.history[0].net).toBe(-11_286); // -1 001 x 11.2745 = -11 285.8
+    expect(p.casino.history[0].net).toBe(-1_001); // the old profile is untouched
+  });
+  it('leaves the amount alone for a currency without a rate', () => {
+    expect(convert(500, 'AED', 'EUR')).toBe(500);
+    const next = changeCurrency(inCurrency('AED', 500), 'EUR');
+    expect(next.balance).toBe(500);
+    expect(next.settings.currency).toBe('EUR');
+  });
+  it('refills a broke player with the same value in every currency', () => {
+    expect(refillIfBroke(inCurrency('USD', 0), 100, 2)!.profile.balance).toBe(100_000);
+    expect(refillIfBroke(inCurrency('SEK', 0), 100, 2)!.profile.balance).toBe(1_038_646); // 100 000 / 1.0855 x 11.2745
   });
 });
 

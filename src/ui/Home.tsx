@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { canSpin, dayKey } from '../game/daily';
 import { Profile, toggleFavourite, vipFor } from '../game/progress';
+import { convert } from '../game/rates';
 import { CATEGORIES, Category, GameInfo, GAMES } from './catalog';
 import { money, t } from './i18n';
 
@@ -22,7 +23,9 @@ export function Home({ profile, profiles, open, onSave }: Props) {
     return GAMES.filter((g) => (category === 'all' || g.category === category) && (!q || t(g.name).toLowerCase().includes(q)));
   }, [query, category]);
   const browsing = query.trim() !== '' || category !== 'all';
-  const ranking = [...profiles].sort((a, b) => b.balance - a.balance).slice(0, 5);
+  // Other players may use another currency, so every balance is shown in this player's currency.
+  const worth = (p: Profile) => Math.round(convert(p.balance, p.settings.currency, profile.settings.currency));
+  const ranking = [...profiles].sort((a, b) => worth(b) - worth(a)).slice(0, 5);
 
   const tile = (g: GameInfo) => {
     const fav = favourites.includes(g.id);
@@ -110,7 +113,7 @@ export function Home({ profile, profiles, open, onSave }: Props) {
               {ranking.map((p) => (
                 <li key={p.id} className={p.id === profile.id ? 'me' : undefined}>
                   <span>{p.name}</span>
-                  <span>{money(p.balance)}</span>
+                  <span>{money(worth(p))}</span>
                 </li>
               ))}
             </ol>

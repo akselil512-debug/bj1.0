@@ -1,5 +1,6 @@
 import { ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { levelFor, Profile, titleFor, Update, vipFor } from '../game/progress';
+import { changeCurrency, levelFor, Profile, titleFor, Update, vipFor } from '../game/progress';
+import { BusyContext } from './busy';
 import { loadProfiles, safeStore, saveProfiles } from '../game/storage';
 import { Gate } from './Gate';
 import { Table } from './Table';
@@ -30,7 +31,7 @@ const QUICK_CURRENCIES = [
 ];
 
 /** Net worth plate. Tapping it opens a small menu for the money sign. */
-function NetWorth({ balance, currency, onPick }: { balance: number; currency: string; onPick: (code: string) => void }) {
+function NetWorth({ balance, currency, locked, onPick }: { balance: number; currency: string; locked: boolean; onPick: (code: string) => void }) {
   const [open, setOpen] = useState(false);
   const wrap = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -62,6 +63,7 @@ function NetWorth({ balance, currency, onPick }: { balance: number; currency: st
               key={c.code}
               className={currency === c.code ? 'currency-option active' : 'currency-option'}
               aria-pressed={currency === c.code}
+              disabled={locked}
               onClick={() => {
                 onPick(c.code);
                 setOpen(false);
@@ -72,6 +74,7 @@ function NetWorth({ balance, currency, onPick }: { balance: number; currency: st
               <span className="currency-code">{c.code}</span>
             </button>
           ))}
+          {locked && <p className="note currency-locked">{t('Valuuttaa ei voi vaihtaa kesken kierroksen.')}</p>}
         </div>
       )}
     </div>
@@ -133,6 +136,10 @@ export function App() {
     const timer = setTimeout(() => setToasts((t) => t.slice(1)), 2600);
     return () => clearTimeout(timer);
   }, [currentToast]);
+
+  // Games report here while a round is running. The currency is locked until every round is over.
+  const [busy, setBusy] = useState(0);
+  const reportBusy = useCallback((delta: number) => setBusy((n) => n + delta), []);
 
   const saveProfile = useCallback((next: Profile) => {
     setProfiles((list) => (list.some((p) => p.id === next.id) ? list.map((p) => (p.id === next.id ? next : p)) : [...list, next]));
@@ -202,12 +209,13 @@ export function App() {
             </option>
           ))}
         </select>
-        <NetWorth balance={balance} currency={profile.settings.currency} onPick={(currency) => saveProfile({ ...profile, settings: { ...profile.settings, currency } })} />
+        <NetWorth balance={balance} currency={profile.settings.currency} locked={busy > 0} onPick={(currency) => saveProfile(changeCurrency(profile, currency))} />
         <button className="avatar" aria-label={t('Oma profiili')} onClick={() => setScreen('profile')}>
           <span aria-hidden="true">{profile.name.trim().charAt(0).toUpperCase()}</span>
         </button>
       </header>
 
+      <BusyContext.Provider value={reportBusy}>
       <main className="main">
         {screen === 'lobby' && <Home profile={profile} profiles={profiles} open={openGame} onSave={saveProfile} />}
         {screen === 'slots' && <Slots key={slotId} profile={profile} theme={SLOT_THEMES.find((t) => t.id === slotId) ?? SLOT_THEMES[0]} onUpdate={applyUpdate} />}
@@ -233,7 +241,7 @@ export function App() {
           </nav>
         )}
         {screen === 'profile' && <ProfileScreen profile={profile} />}
-        {screen === 'wallet' && <WalletScreen profile={profile} onSave={saveProfile} />}
+        {screen === 'wallet' && <WalletScreen profile={profile} onSave={saveProfile} locked={busy > 0} />}
         {screen === 'rules' && <RulesScreen />}
         {screen === 'settings' && (
           <SettingsScreen
@@ -248,6 +256,7 @@ export function App() {
           />
         )}
       </main>
+      </BusyContext.Provider>
 
       <nav className="bottom-nav" aria-label="Päävalikko">
         {NAV.map((item) => {

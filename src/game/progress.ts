@@ -6,6 +6,7 @@ import { roundNet } from './engine';
 import { DailyState, emptyDaily, WheelResult } from './daily';
 import type { SpinResult } from './roulette';
 import type { Secret } from './auth';
+import { BASE_CURRENCY, convert, hasRate } from './rates';
 
 export const START_BALANCE = 100_000;
 
@@ -150,7 +151,7 @@ export const ACHIEVEMENTS: Achievement[] = [
   { id: 'roulette-first', name: 'Pyörä pyörimään', desc: 'Pyöräytä rulettia.', test: (p) => p.stats.rouletteSpins >= 1 },
   { id: 'roulette-straight', name: 'Täysosuma', desc: 'Voita ruletissa yhden numeron panoksella.', test: (p) => p.stats.rouletteStraightWins >= 1 },
   { id: 'wheel-week', name: 'Viikon putki', desc: 'Pyöräytä päivän pyörää seitsemänä päivänä peräkkäin.', test: (p) => p.daily.streak >= 7 },
-  { id: 'millionaire', name: 'Miljonääri', desc: 'Kasvata saldosi miljoonaan.', test: (p) => p.stats.peakBalance >= 1_000_000 },
+  { id: 'millionaire', name: 'Miljonääri', desc: 'Kasvata saldosi miljoonan dollarin arvoon.', test: (p) => convert(p.stats.peakBalance, p.settings.currency, BASE_CURRENCY) >= 1_000_000 },
   { id: 'broke', name: 'Tyhjät taskut', desc: 'Pelaa saldosi loppuun.', test: (p) => p.stats.refills >= 1 },
   { id: 'level-5', name: 'Korttihai', desc: 'Saavuta taso 5.', test: (p) => levelFor(p.xp) >= 5 },
   { id: 'level-20', name: 'Kaupungin sheriffi', desc: 'Saavuta taso 20.', test: (p) => levelFor(p.xp) >= 20 },
@@ -191,6 +192,23 @@ const clone = (p: Profile): Profile => ({
   daily: { ...p.daily },
   casino: { favourites: [...p.casino.favourites], history: p.casino.history },
 });
+
+/**
+ * Changes the profile's currency and converts every stored amount at the fixed rates in rates.ts.
+ * The balance is rounded down, so switching back and forth can never create money.
+ */
+export function changeCurrency(profile: Profile, to: string): Profile {
+  const from = profile.settings.currency;
+  const next = clone(profile);
+  next.settings.currency = to;
+  if (from === to || !hasRate(from) || !hasRate(to)) return next;
+  const value = (n: number) => convert(n, from, to);
+  next.balance = Math.floor(value(profile.balance) + 1e-6);
+  next.stats.biggestWin = Math.round(value(profile.stats.biggestWin));
+  next.stats.peakBalance = Math.max(next.balance, Math.round(value(profile.stats.peakBalance)));
+  next.casino.history = profile.casino.history.map((h) => ({ ...h, net: Math.round(value(h.net)) }));
+  return next;
+}
 
 /** Applies one finished quick game (slots, dice, mines, plinko, crash). */
 export function applyCasino(profile: Profile, game: string, stake: number, payout: number, now: number): Update {
@@ -293,7 +311,7 @@ export function applyEvent(profile: Profile, chips: number, now: number): Update
 export function refillIfBroke(profile: Profile, minBet: number, now: number): Update | null {
   if (profile.balance >= minBet) return null;
   const next = clone(profile);
-  next.balance = START_BALANCE;
+  next.balance = Math.round(convert(START_BALANCE, BASE_CURRENCY, profile.settings.currency));
   next.stats.refills++;
   return finalize(profile, next, now, 'bonus-refill');
 }

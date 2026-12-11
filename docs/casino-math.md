@@ -15,3 +15,15 @@ Every figure below is computed from the rules in `src/game/casino.ts`. The tests
 The 20 slot machines differ in name, colours and symbols only. Their reels, paylines and paytable are identical.
 
 Payouts are rounded down to whole play-money dollars, which lowers the real return slightly at small stakes.
+
+## Currency conversion
+
+Changing the currency converts the play-money balance, the wallet figures (highest balance, biggest win) and the game history.
+
+- Rates: euro foreign exchange reference rates of the European Central Bank for 10 December 2026, read on 11 December 2026 from <https://www.ecb.europa.eu/stats/policy_and_exchange_rates/euro_reference_exchange_rates/html/index.en.html>. The table is in `src/game/rates.ts` (29 currencies plus the euro).
+- The rates are fixed in the code. The game has no server and does not fetch new rates, so they do not follow the market.
+- Formula: `amount x rate(to) / rate(from)`. The balance is rounded down to a whole unit, so switching back and forth can lose at most a unit per switch and can never create money. Example: 100 000 EUR x 11.2745 = 1 127 450 SEK.
+- Stakes and chips keep the same numbers in every currency (a 100 chip is 100 kr in kronor and 100 € in euros).
+- The starting balance and the free refill are worth 100 000 USD; the "Miljonääri" achievement needs a balance worth 1 000 000 USD.
+- The currency cannot be changed while a round is in play (blackjack hand, roulette or slot spin, mines, plinko, crash, daily wheel).
+- The ECB publishes the rates for information only and discourages using them for transactions. Here they only scale play money.

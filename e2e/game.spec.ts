@@ -228,8 +228,9 @@ test('language and currency can be changed', async ({ page }) => {
   expect(await axeViolations(page)).toEqual([]);
   await page.getByRole('button', { name: 'Profile', exact: true }).click();
   await page.getByRole('button', { name: 'Wallet', exact: true }).click();
+  // Changing currency converts the amount at the fixed ECB rate: 100 000 $ is 92 123 €.
   await page.getByLabel('Currency').selectOption('EUR');
-  await expect(page.locator('.balance-value')).toHaveText(/€/);
+  await expect(page.locator('.balance-value')).toHaveText(/^92\s123\s€$/);
   expect(await axeViolations(page)).toEqual([]);
   await page.reload();
   await expect(page.getByRole('button', { name: 'Lobby', exact: true })).toBeVisible();
@@ -242,10 +243,22 @@ test('language and currency can be changed', async ({ page }) => {
   expect(await axeViolations(page)).toEqual([]);
   await menu.getByRole('button', { name: /SEK/ }).click();
   await expect(menu).toBeHidden();
-  await expect(page.locator('.balance-value')).toHaveText(/kr|SEK/);
+  await expect(page.locator('.balance-value')).toHaveText(/^1\s038\s640\s(kr|SEK)$/);
   await page.locator('button.balance').click();
   await page.getByRole('group', { name: 'Currency' }).getByRole('button', { name: /USD/ }).click();
   await expect(page.locator('.balance-value')).toHaveText(/\$/);
+  // The currency is locked while a roulette spin or a hand is in play; here a mines round.
+  await page.getByRole('button', { name: 'Lobby', exact: true }).click();
+  await page.getByLabel('Search games').fill('Mines');
+  await page.locator('.g-open').first().click();
+  await page.getByRole('button', { name: 'Start the round' }).click();
+  await page.locator('button.balance').click();
+  const locked = page.getByRole('group', { name: 'Currency' });
+  await expect(locked.getByRole('button', { name: /EUR/ })).toBeDisabled();
+  await expect(locked).toContainText('middle of a round');
+  expect(await axeViolations(page)).toEqual([]);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Lobby', exact: true }).click();
   for (const lang of ['sv', 'et', 'no', 'fi']) {
     await page.getByLabel(/Kieli|Language|Språk|Keel/).selectOption(lang);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), lang).toBe(true);

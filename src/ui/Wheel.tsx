@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { canSpin, dayKey, spinWheel, STREAK_BONUS, streakDay, STREAK_LENGTH, WHEEL_PRIZES, WheelResult } from '../game/daily';
 import { applyDaily, Profile, Update } from '../game/progress';
 import { money } from './common';
+import { useBusy } from './busy';
 
 const SPIN_MS = 4000;
 const prefersStill = () => typeof window !== 'undefined' && !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,6 +11,7 @@ export function Wheel({ profile, onUpdate }: { profile: Profile; onUpdate: (u: U
   const today = dayKey(new Date());
   const [rot, setRot] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  useBusy(spinning);
   const [result, setResult] = useState<WheelResult | null>(null);
   const latest = useRef(profile);
   latest.current = profile;

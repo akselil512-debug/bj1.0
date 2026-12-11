@@ -5,6 +5,7 @@ import {
 } from '../game/casino';
 import { applyCasino, Profile, Update } from '../game/progress';
 import { money, t } from './i18n';
+import { useBusy } from './busy';
 
 interface GameProps {
   profile: Profile;
@@ -91,6 +92,7 @@ export function Mines({ profile, onUpdate }: GameProps) {
   const [count, setCount] = useState(3);
   const [game, setGame] = useState<MineGame | null>(null);
   const playing = game !== null && game.over === null;
+  useBusy(playing);
   const multiplier = game ? minesMultiplier(game.mines.size, game.open.length) : 0;
 
   const start = () => {
@@ -175,6 +177,7 @@ export function Plinko({ profile, onUpdate }: GameProps) {
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearInterval(timer.current), []);
   const falling = ball !== null && ball.step < PLINKO_ROWS;
+  useBusy(falling);
 
   const drop = () => {
     if (falling || stake > profile.balance) return;
@@ -245,6 +248,7 @@ export function Crash({ profile, onUpdate }: GameProps) {
   const [stake, setStake] = useState(STAKES[0]);
   const [auto, setAuto] = useState(0);
   const [phase, setPhase] = useState<'idle' | 'run' | 'cashed' | 'crashed'>('idle');
+  useBusy(phase === 'run');
   const [shown, setShown] = useState(1);
   const [payout, setPayout] = useState(0);
   const run = useRef<{ timer: number; crash: number; start: number; current: number } | null>(null);

@@ -246,3 +246,7 @@ input::placeholder { color: #918d9e; }
 
 /* The tutorial card is light, so its button keeps dark ink */
 .coach .btn.ghost { color: var(--ink); border-color: var(--ink); background: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* Currency menu while a round is running */
+.currency-option:disabled { opacity: 0.45; cursor: not-allowed; }
+.currency-locked { max-width: 15em; margin: 2px 8px 6px; font-size: 0.82rem; }

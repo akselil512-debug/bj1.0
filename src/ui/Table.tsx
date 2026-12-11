@@ -9,6 +9,7 @@ import { FREE_CHIPS, GameEvent, makeBarrels, makeCarts, modifiersFor, Prize, pri
 import { applyBonusGame, applyEvent, applyRound, Decision, Profile, refillIfBroke, START_BALANCE, Update } from '../game/progress';
 import { PERFECT_PAIRS_TABLE, TWENTY_ONE_PLUS_THREE_TABLE } from '../game/bonuses';
 import { CardView, Modal, money } from './common';
+import { useBusy } from './busy';
 
 interface Props {
   profile: Profile;
@@ -51,6 +52,7 @@ export function Table({ profile, onUpdate, onSave, onBalance, notify }: Props) {
   const [coach, setCoach] = useState(!profile.tutorialDone);
 
   const inPlay = round !== null && round.phase !== 'result';
+  useBusy(inPlay);
   const balance = inPlay ? round.balance : profile.balance;
   const sideStake = Math.max(10, Math.round(bet / 10));
   const perHand = bet + (pp ? sideStake : 0) + (t3 ? sideStake : 0);

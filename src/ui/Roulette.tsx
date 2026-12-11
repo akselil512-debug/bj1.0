@@ -5,6 +5,7 @@ import {
 } from '../game/roulette';
 import { money } from './common';
 import { playSound } from './sound';
+import { useBusy } from './busy';
 
 const ROWS = [0, 1, 2].map((row) => Array.from({ length: 12 }, (_, col) => col * 3 + 3 - row));
 const DOZENS: OutsideBet[] = ['d1', 'd2', 'd3'];
@@ -35,6 +36,7 @@ export function Roulette({ profile, onUpdate }: { profile: Profile; onUpdate: (u
   const [bets, setBets] = useState<Bets>({});
   const [chip, setChip] = useState(500);
   const [spinning, setSpinning] = useState(false);
+  useBusy(spinning);
   const [rot, setRot] = useState(0);
   const [ballRot, setBallRot] = useState(0);
   const [ballIn, setBallIn] = useState(false);

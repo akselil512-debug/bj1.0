@@ -20,18 +20,6 @@ export function setLocale(nextLang: Lang, nextCurrency: string) {
   currency = nextCurrency;
 }
 
-/** Every currency code the browser knows, with the common ones first. */
-export function currencyCodes(): string[] {
-  const common = ['USD', 'EUR', 'SEK', 'NOK', 'DKK', 'GBP'];
-  let all: string[] = [];
-  try {
-    all = (Intl as unknown as { supportedValuesOf(key: string): string[] }).supportedValuesOf('currency');
-  } catch {
-    all = ['CHF', 'JPY', 'CAD', 'AUD', 'PLN', 'CZK', 'INR', 'CNY', 'BRL', 'MXN', 'TRY', 'ZAR'];
-  }
-  return [...common, ...all.filter((c) => !common.includes(c))];
-}
-
 export function currencyName(code: string): string {
   try {
     return new Intl.DisplayNames([lang === 'no' ? 'nb' : lang], { type: 'currency' }).of(code) ?? code;
@@ -40,7 +28,7 @@ export function currencyName(code: string): string {
   }
 }
 
-/** Play money in the chosen currency. The currency only changes the sign; amounts are not converted. */
+/** Formats play money with the sign of the chosen currency. Conversion between currencies happens in game/progress.ts. */
 export function money(n: number): string {
   const amount = Math.round(n);
   if (currency === 'USD') return `${amount.toLocaleString('fi-FI')} $`;
@@ -66,7 +54,8 @@ const ROWS: string[][] = [
   ['Valuutta', 'Currency', 'Valuta', 'Valuuta', 'Valuta'],
   ['Oma profiili', 'My profile', 'Min profil', 'Minu profiil', 'Min profil'],
   ['Vaihda valuutta', 'Change currency', 'Byt valuta', 'Vaheta valuutat', 'Bytt valuta'],
-  ['Valuutta vaihtaa vain rahan merkin. Summia ei muunneta, koska kyse on pelirahasta.', 'The currency only changes the money sign. Amounts are not converted, because this is play money.', 'Valutan ändrar bara valutatecknet. Beloppen räknas inte om, eftersom det är låtsaspengar.', 'Valuuta muudab ainult rahamärki. Summasid ei teisendata, sest see on mänguraha.', 'Valutaen endrer bare valutategnet. Beløpene regnes ikke om, fordi dette er lekepenger.'],
+  ['Valuutan vaihto muuntaa saldon Euroopan keskuspankin viitekurssilla ({0}). Kyse on pelirahasta, ja panokset pysyvät samoina lukuina kaikissa valuutoissa.', 'Changing currency converts your balance at the European Central Bank reference rate ({0}). It is play money, and stakes stay the same numbers in every currency.', 'När du byter valuta räknas saldot om med Europeiska centralbankens referenskurs ({0}). Det är låtsaspengar, och insatserna är samma tal i alla valutor.', 'Valuuta vahetamisel arvutatakse saldo ümber Euroopa Keskpanga viitekursiga ({0}). See on mänguraha ja panused on kõigis valuutades samad arvud.', 'Når du bytter valuta, regnes saldoen om med Den europeiske sentralbankens referansekurs ({0}). Det er lekepenger, og innsatsene er de samme tallene i alle valutaer.'],
+  ['Valuuttaa ei voi vaihtaa kesken kierroksen.', 'You cannot change currency in the middle of a round.', 'Du kan inte byta valuta mitt i en runda.', 'Valuutat ei saa vahetada keset mänguringi.', 'Du kan ikke bytte valuta midt i en runde.'],
   // Sign-in page
   ['Käyttäjätunnus', 'Username', 'Användarnamn', 'Kasutajanimi', 'Brukernavn'],
   ['Salasana', 'Password', 'Lösenord', 'Parool', 'Passord'],

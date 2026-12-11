@@ -4,6 +4,7 @@ import { applyCasino, Profile, Update } from '../game/progress';
 import { SlotTheme } from './catalog';
 import { money, t } from './i18n';
 import { Stake } from './Quick';
+import { useBusy } from './busy';
 
 const BETS = [90, 450, 900, 4500, 9000];
 const SPIN_MS = 1300;
@@ -13,6 +14,7 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
   const [grid, setGrid] = useState(() => spinReels(Math.random));
   const [spins, setSpins] = useState(0);
   const [spinning, setSpinning] = useState(false);
+  useBusy(spinning);
   const [result, setResult] = useState<{ wins: SlotWin[]; total: number } | null>(null);
   const timer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(timer.current), []);

@@ -1,10 +1,14 @@
-import { Profile, VIP_TIERS, vipFor } from '../game/progress';
+import { changeCurrency, Profile, VIP_TIERS, vipFor } from '../game/progress';
+import { hasRate, rateCodes, RATES_DATE } from '../game/rates';
 import { gameName } from './catalog';
-import { currencyCodes, currencyName, money, t } from './i18n';
+import { currencyName, money, t } from './i18n';
 
 const when = (t: number) => new Date(t).toLocaleString('fi-FI', { day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' });
 
-export function WalletScreen({ profile, onSave }: { profile: Profile; onSave: (p: Profile) => void }) {
+export function WalletScreen({ profile, onSave, locked }: { profile: Profile; onSave: (p: Profile) => void; locked: boolean }) {
+  // A profile saved before conversion existed may still use a currency that has no rate.
+  const codes = hasRate(profile.settings.currency) ? rateCodes() : [profile.settings.currency, ...rateCodes()];
+  const ratesDay = RATES_DATE.split('-').reverse().map(Number).join('.');
   const tier = vipFor(profile.xp);
   const next = VIP_TIERS[VIP_TIERS.indexOf(tier) + 1];
   const history = profile.casino.history;
@@ -21,14 +25,15 @@ export function WalletScreen({ profile, onSave }: { profile: Profile; onSave: (p
         </dl>
         <p className="note">{t('Saldo on pelirahaa. Sitä ei voi tallettaa, nostaa eikä vaihtaa rahaksi.')}</p>
         <label htmlFor="currency">{t('Valuutta')}</label>
-        <select id="currency" value={profile.settings.currency} onChange={(e) => onSave({ ...profile, settings: { ...profile.settings, currency: e.target.value } })}>
-          {currencyCodes().map((code) => (
+        <select id="currency" value={profile.settings.currency} disabled={locked} onChange={(e) => onSave(changeCurrency(profile, e.target.value))}>
+          {codes.map((code) => (
             <option key={code} value={code}>
               {code} · {currencyName(code)}
             </option>
           ))}
         </select>
-        <p className="note">{t('Valuutta vaihtaa vain rahan merkin. Summia ei muunneta, koska kyse on pelirahasta.')}</p>
+        {locked && <p className="note">{t('Valuuttaa ei voi vaihtaa kesken kierroksen.')}</p>}
+        <p className="note">{t('Valuutan vaihto muuntaa saldon Euroopan keskuspankin viitekurssilla ({0}). Kyse on pelirahasta, ja panokset pysyvät samoina lukuina kaikissa valuutoissa.', ratesDay)}</p>
       </section>
 
       <section className="panel">
