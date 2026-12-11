@@ -83,6 +83,10 @@
 .chips .chip:nth-child(3), .r-chips .chip:nth-child(3) { --chip: oklch(0.4 0.11 155); --chip-edge: oklch(0.26 0.08 155); }
 .chips .chip:nth-child(4), .r-chips .chip:nth-child(4) { --chip: oklch(0.22 0.02 60); --chip-edge: oklch(0.1 0.01 60); }
 .chips .chip:nth-child(5) { --chip: oklch(0.42 0.14 310); --chip-edge: oklch(0.27 0.1 310); }
+.chips .chip:nth-child(6) { --chip: oklch(0.45 0.11 70); --chip-edge: oklch(0.28 0.08 70); }
+.chips .chip:nth-child(7) { --chip: oklch(0.4 0.09 200); --chip-edge: oklch(0.25 0.06 200); font-size: 0.8rem; }
+/* Seven chips do not fit one row on a phone, so they wrap and stay centred. */
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .chips .chip:active:not(:disabled), .r-chips .chip:active { transform: translateY(2px); }
 .r-chips .chip.selected { box-shadow: 0 0 0 3px var(--gold), 0 3px 0 var(--chip-edge), 0 6px 8px oklch(0 0 0 / 0.45); }
 .r-grid { background: var(--felt-noise), oklch(0.32 0.08 155); }

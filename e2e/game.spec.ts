@@ -300,3 +300,19 @@ test('the gold rush slot has a hold and win bonus that can be bought', async ({ 
   await expect(page.locator('.result-line')).not.toHaveText('Pyörii…', { timeout: 8000 });
 });
 
+test('blackjack has 50k and 100k chips', async ({ page }) => {
+  await enter(page);
+  const chips = page.locator('.chips .chip');
+  await expect(chips).toHaveCount(7);
+  await expect(chips.nth(5)).toHaveText('+50k');
+  await expect(chips.nth(6)).toHaveText('+100k');
+  const bet = async () => Number((await page.locator('.bet-value').first().innerText()).replace(/\D/g, ''));
+  const before = await bet();
+  await chips.nth(5).click();
+  expect(await bet()).toBe(before + 50_000);
+  // 100 000 more would be above the starting balance of 100 000, so the chip is off.
+  await expect(chips.nth(6)).toBeDisabled();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  expect(await axeViolations(page)).toEqual([]);
+});
+

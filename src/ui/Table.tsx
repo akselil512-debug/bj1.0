@@ -25,7 +25,7 @@ type Overlay =
   | { kind: 'bonus'; bet: number }
   | null;
 
-const CHIPS = [100, 500, 1000, 5000, 25000];
+const CHIPS = [100, 500, 1000, 5000, 25000, 50000, 100000];
 const ACTION_ORDER: Action[] = ['hit', 'stand', 'double', 'split', 'surrender'];
 const OUTCOME_LABELS: Record<Outcome, string> = {
   blackjack: 'Blackjack!', win: 'Voitto', push: 'Tasapeli', lose: 'Häviö', bust: 'Yli 21', surrender: 'Luovutettu',
