@@ -1,5 +1,7 @@
 // The casino's game catalogue: what the home page lists and what the history shows.
 
+import { EngineKind, engineOf } from '../game/engines';
+
 export type Category = 'slots' | 'table' | 'instant' | 'bonus';
 export const CATEGORIES: [Category | 'all', string][] = [
   ['all', 'Kaikki'],
@@ -54,6 +56,15 @@ export const SLOT_THEMES: SlotTheme[] = [
 /** The slot whose bonus game is Hold & Win. Every other slot has its own bonus, see game/slotbonus.ts. */
 export const BONUS_SLOT = 'kultakuume';
 
+/** What the game card says about each game type. */
+const ENGINE_NOTES: Record<EngineKind, string> = {
+  lines: 'Slotti, 9 linjaa ja bonuspeli',
+  cluster: 'Ryhmävoitot 7×7, kuvat putoavat',
+  scatter: 'Maksaa missä vain, kasvava kerroin',
+  ways: '243 voittotapaa ja bonuspeli',
+  classic: '3 kelaa, 5 linjaa ja kerroinkela',
+};
+
 const HOT_SLOTS = ['kultakuume', 'hedelmat', 'neon'];
 const NEW_SLOTS = ['samurai', 'dino', 'sirkus'];
 
@@ -69,7 +80,7 @@ export const GAMES: GameInfo[] = [
     (t): GameInfo => ({
       id: `slots:${t.id}`,
       name: t.name,
-      note: t.id === BONUS_SLOT ? 'Slotti, 9 linjaa ja Hold & Win -bonus' : 'Slotti, 9 linjaa ja bonuspeli',
+      note: t.id === BONUS_SLOT ? 'Slotti, 9 linjaa ja Hold & Win -bonus' : ENGINE_NOTES[engineOf(t.id)],
       category: 'slots',
       icon: t.symbols[1],
       hue: t.hue,

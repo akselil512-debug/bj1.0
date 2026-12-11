@@ -447,3 +447,47 @@ test('every slot has its own bonus game, and each kind can be bought and played'
   }
   expect(names.size).toBe(slots.length);
 });
+
+test('slots come in different game types: cluster, pay-anywhere, ways and classic', async ({ page }) => {
+  test.setTimeout(120_000);
+  await enter(page);
+  const digits = async (selector: string) => Number((await page.locator(selector).innerText()).replace(/\D/g, ''));
+  const spinButton = page.getByRole('button', { name: 'Pyöräytä kelat' });
+  for (const [name, kind, cells, label] of [
+    ['Karkkimaa', 'cluster', 49, 'Lataus'],
+    ['Noidan yö', 'scatter', 30, 'Kerroin'],
+    ['Viikinkien saalis', 'ways', 15, '243 voittotapaa'],
+    ['Neonyö', 'classic', 9, 'Kerroinkela'],
+  ] as const) {
+    await page.getByRole('button', { name: 'Aula', exact: true }).click();
+    await page.getByLabel('Hae peliä').fill(name);
+    await page.locator('.g-open').first().click();
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+    await expect(page.locator(`.reels.k-${kind} .cell`)).toHaveCount(cells);
+    await expect(page.locator('.hw-title')).toHaveText(label);
+    expect(await axeViolations(page)).toEqual([]);
+
+    // Three spins: each one costs the bet and pays what the result line says.
+    for (let i = 0; i < 3; i++) {
+      const before = await digits('.balance-value');
+      await spinButton.click();
+      await expect(page.locator(`.reels.k-${kind} .cell`)).toHaveCount(cells);
+      await expect(page.locator('.result-line')).toContainText(/Voitit|Ei voittoa|Bonuspeli/, { timeout: 30_000 });
+      const line = await page.locator('.result-line').innerText();
+      if (line.includes('Bonuspeli')) break; // a bonus started by chance; other tests cover bonuses
+      const won = line.startsWith('Voitit') ? Number(line.split('·')[0].replace(/\D/g, '')) : 0;
+      expect(await digits('.balance-value'), `${name} spin ${i}`).toBe(before - 90 + won);
+      await page.getByRole('button', { name: /Iso voitto|Megavoitto|Jättivoitto/ }).click({ timeout: 300 }).catch(() => {});
+      await expect(spinButton).toBeEnabled();
+    }
+    if (kind === 'classic' && (await spinButton.isVisible())) await expect(page.locator('.fs-mult')).toHaveText(/^×[1235]$/);
+
+    // The pay table belongs to this game type.
+    if (await spinButton.isVisible()) {
+      await page.locator('summary', { hasText: 'Voittotaulukko' }).click();
+      await expect(page.locator('.paytable-scroll thead th')).toHaveCount(kind === 'cluster' ? 9 : kind === 'classic' ? 2 : 4);
+      await expect(page.locator('.paytable').last()).toContainText('Peruspelin palautus on');
+      expect(await axeViolations(page)).toEqual([]);
+    }
+  }
+});

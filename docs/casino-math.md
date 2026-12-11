@@ -95,32 +95,62 @@ The four kinds:
 | Slot | Bonus | Kind | Average prize (bets) | Buy price (bets) | Return of a bought bonus | Prize cap (bets) | Slot return with bonus |
 |---|---|---|---|---|---|---|---|
 | Faaraon aarre | Kirjan kierrokset | free spins | 11.321 | 13 | 87.09 % | 160,800 | 106.09 % |
-| Viikinkien saalis | Ryöstöretki | auto board | 12.721 | 14 | 90.87 % | 62 | 107.50 % |
+| Viikinkien saalis | Ryöstöretki | auto board | 12.721 | 14 | 90.87 % | 62 | 106.99 % |
 | Viidakon kuningas | Leijonan kierrokset | free spins | 15.196 | 17 | 89.39 % | 16,000 | 109.99 % |
-| Tähtien takana | Raketin nousu | auto board | 12.474 | 14 | 89.10 % | 1,000 | 107.25 % |
+| Tähtien takana | Raketin nousu | auto board | 12.474 | 14 | 89.10 % | 1,000 | 108.71 % |
 | Hedelmäkori | Hedelmäkierrokset | free spins | 12.284 | 14 | 87.75 % | 320,000 | 107.06 % |
-| Merirosvojen lahti | Aarrearkut | pick board | 14.462 | 16 | 90.38 % | 56 | 109.25 % |
+| Merirosvojen lahti | Aarrearkut | pick board | 14.462 | 16 | 90.38 % | 56 | 108.71 % |
 | Lohikäärmeen luola | Lohikäärmeen tuli | free spins | 14.204 | 16 | 88.77 % | 60,000 | 108.99 % |
-| Karkkimaa | Karkkisade | auto board | 11.621 | 13 | 89.39 % | 200 | 106.39 % |
-| Noidan yö | Noidan pata | pick board | 15.969 | 18 | 88.72 % | 200 | 110.77 % |
-| Savannin ilta | Savannin polku | auto board | 13.241 | 15 | 88.27 % | 39 | 108.02 % |
+| Karkkimaa | Karkkisade | auto board | 11.621 | 13 | 89.39 % | 200 | 107.85 % |
+| Noidan yö | Noidan pata | pick board | 15.969 | 18 | 88.72 % | 200 | 110.23 % |
+| Savannin ilta | Savannin polku | auto board | 13.241 | 15 | 88.27 % | 39 | 107.51 % |
 | Jäinen pohjola | Jäätyvät villit | free spins | 14.628 | 16 | 91.42 % | 24,000 | 109.42 % |
 | Atlantis | Kolmikärjen kierrokset | free spins | 11.394 | 13 | 87.64 % | 24,000 | 106.16 % |
-| Rock-ilta | Levylautanen | auto board | 14.438 | 16 | 90.23 % | 300 | 109.23 % |
-| Ritarien turnajaiset | Turnajaiset | auto board | 14.060 | 16 | 87.87 % | 150 | 108.85 % |
-| Neonyö | Tuplaa tai kuittaa | gamble | 12.800 | 14 | 91.43 % | 3,200 | 107.58 % |
+| Rock-ilta | Levylautanen | auto board | 14.438 | 16 | 90.23 % | 300 | 108.69 % |
+| Ritarien turnajaiset | Turnajaiset | auto board | 14.060 | 16 | 87.87 % | 150 | 108.34 % |
+| Neonyö | Tuplaa tai kuittaa | gamble | 12.800 | 14 | 91.43 % | 3,200 | 107.50 % |
 | Onnen puutarha | Kukkaloisto | free spins | 14.880 | 16 | 93.00 % | 160,000 | 109.67 % |
-| Dinojen laakso | Dinon munat | pick board | 12.917 | 14 | 92.26 % | 36 | 107.70 % |
+| Dinojen laakso | Dinon munat | pick board | 12.917 | 14 | 92.26 % | 36 | 109.16 % |
 | Samurain tie | Kirsikankukat | free spins | 12.960 | 14 | 92.57 % | 20,038 | 107.74 % |
-| Suuri sirkus | Onnenpyörä | auto board | 12.500 | 14 | 89.29 % | 60 | 107.28 % |
+| Suuri sirkus | Onnenpyörä | auto board | 12.500 | 14 | 89.29 % | 60 | 107.20 % |
 
 Notes:
 
-- Slot return with bonus = base game 94.69 % + average prize x 1.00682 %. Every slot now returns more than 100 %: over a long time the player wins. This follows from two requests together (a bonus about every 100 spins, and prizes large enough to be worth playing) and is allowed with play money. Bringing a slot under 100 % needs an average prize under about 5.27 bets, or a rarer bonus.
+- Slot return with bonus = base game return + average prize x 1.00682 %. The base game returns 94.69 % on the nine line slots and 94.15–96.15 % on the other game types (section "Slot game types" below). Every slot now returns more than 100 %: over a long time the player wins. This follows from two requests together (a bonus about every 100 spins, and prizes large enough to be worth playing) and is allowed with play money. Bringing a slot under 100 % needs an average prize under about 5.27 bets, or a rarer bonus.
 - Prize cap is an upper bound computed by `bonusMax()`. For the board games and the gamble it can be reached exactly. For free spins it assumes a full screen of wilds on every spin and is not always reachable together with the extra rule (for example the expanding symbol), so the game text says "at most".
 - The exact rule data of each bonus (spin counts, multipliers, tile prizes, win chances) is the `BONUSES` table in `src/game/slotbonus.ts`.
 
 ## Slot sound worlds
 
 Every slot has its own sound world in `src/ui/sound.ts` (`SOUND_WORLDS`): a root pitch, a musical scale, a waveform, a ring time and a pace. The spin, win, big win, token, bonus start, step, good, bad, big and collect sounds of a slot are built from that slot's scale only, so each slot sounds different. All sounds are synthesised in the browser with the Web Audio API. There are no audio files and nothing was downloaded or licensed. The roulette pitch rule (432, 528, 963 Hz and so on) applies to roulette only. The scales are musical choices by Doc, not measured data.
+
+## Slot game types
+
+Added 2026-12-11 (late evening): the product owner said the slots were still copies of each other and asked for different games "like Reactoonz". That is a real game by another company, so neither its name nor its characters are used; the mechanics below are common to many slots. Eleven slots got a new base game; the nine slots with free-spin bonuses and Kultakuume keep the 5x3 line game, because their bonuses are played on it. Rules: `src/game/engines.ts`. All pays are in hundredths of the total bet.
+
+| Game type | Slots | Grid | How it wins | Base return | How the return is known |
+|---|---|---|---|---|---|
+| Lines | Kultakuume and the eight free-spin slots | 5x3 | 9 paylines from the left | 94.69 % | exact (`slotRtp()`) |
+| Cluster | Tähtien takana, Karkkimaa, Dinojen laakso | 7x7 | 5 or more touching symbols of one kind; they vanish and new ones fall in; a charge burst once per spin after 20 cleared symbols removes one kind | 96.15 % | simulation, 200 million spins, standard error 0.011 % |
+| Pay anywhere | Noidan yö, Merirosvojen lahti, Rock-ilta | 6x5 | 9 or more of a symbol anywhere; they vanish and new ones fall in; multiplier x1, x2, x3... per tumble | 94.15 % | simulation, 400 million spins, standard error 0.019 % |
+| Ways | Viikinkien saalis, Ritarien turnajaiset, Savannin ilta | 5x3 | same symbol on 3, 4 or 5 neighbouring reels from the left, every way paid (243 ways); wild on reels 2-5 | 94.18 % | exact (`waysRtp()`) |
+| Classic | Neonyö, Suuri sirkus | 3x3 | 3 in a line on 5 lines, wild substitutes; a multiplier reel x1 (60 %), x2 (25 %), x3 (10 %), x5 (5 %) | 94.62 % | exact (`classicRtp()`) |
+
+Exact formulas:
+
+- Ways: positions are independent. For symbol s with reel-1 share a (no wild on reel 1) and later-reel share b (symbol or wild): average count on reel 1 is 3a, on later reels m = 3b, and a later reel has neither with chance z = (1 - b)^3. Expected pay = 3a x (m^2 z x pay3 + m^3 z x pay4 + m^4 x pay5), summed over the seven symbols: 94.1833 %.
+- Classic: a line pays symbol s with chance (share of s + share of wild)^3 - (share of wild)^3, and three wilds with (share of wild)^3. Five lines, times the average multiplier 1.65: 94.6177 %.
+
+Simulation of the two tumbling games:
+
+- The tumbles make an exact formula impractical, so the return is measured. `tools/slot-sim.c` replays the rules of `engines.ts` draw for draw with the same random generator (mulberry32).
+- Check that it is the same game: with seed 12345 and 200 000 spins both give exactly the same totals (cluster 19 302 515 and scatter 19 179 925 hundredths of the bet). `tests/engines.test.ts` asserts these totals, so a change to a table or to the order of draws fails the test until the simulation is run again.
+- Results with seed 2026. Cluster, 200 000 000 spins: return 96.1513 %, standard error 0.0111 %, 66.0 % of spins win something, 2.48 pictures per spin, a burst on 13.8 % of spins, largest win seen 51.7 bets. Scatter, 400 000 000 spins: return 94.1504 %, standard error 0.0185 %, 30.3 % of spins win, largest win seen 517.8 bets.
+- The cluster game returns about 1.5 points more than the others. It was left there rather than spending another long simulation on tuning; it can be lowered by trimming the smallest cluster pays.
+
+Other notes:
+
+- Bonus tokens work as before on every game type: 15 independent draws at 0.0308 per spin, three or more start the slot's bonus game. On the new grids the tokens are shown on random positions.
+- In the cluster game two thirds of spins win something, and many of those wins are smaller than the bet. Such a spin is a net loss, so the game shows the amount plainly but plays no win fanfare for it. The win sound starts at one bet, and the big-win banner (with the amount counting up) at ten bets.
+- Near misses are not manufactured anywhere: every position is drawn independently from the weights in the code.
 

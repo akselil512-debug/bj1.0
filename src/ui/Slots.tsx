@@ -4,6 +4,10 @@ import {
   Bonus, bonusPay, buyStart, coinPay, coinsAfter, drawCoins, holdWinMath, HW_BUY_COST, HW_CELLS, HW_RESPINS, HW_TRIGGER, HW_VALUES,
   jackpotOf, playBonus,
 } from '../game/holdwin';
+import {
+  CLASSIC_PAYS, CLUSTER_CHARGE, CLUSTER_PAYS, CLUSTER_SIZES, EngineKind, engineOf, engineRtp, GRID, playEngine, SCATTER_COUNTS, SCATTER_PAYS, Spin,
+  WAYS_PAYS,
+} from '../game/engines';
 import { applyCasino, Profile, Update } from '../game/progress';
 import {
   Board, bonusAverage, BonusDef, bonusFor, bonusMax, buyCost, drawGamblePrize, drawTokens, FreeSpinRules, playBoard, playFreeSpins,
@@ -31,6 +35,57 @@ type Live = { bet: number; done: boolean } & (
   | { type: 'gamble'; prize: number; left: number; note: '' | 'won' | 'lost' }
 );
 
+/** A spin of one of the newer game types on the screen: which picture is shown and whether its wins are lit. */
+interface Cascade { data: Spin; at: number; lit: boolean; bet: number; tokens: number[]; count: number }
+
+/** A settled grid to show before the first spin. */
+function idleGrid(kind: EngineKind): number[][] {
+  if (kind === 'lines') return spinReels(Math.random);
+  const frames = playEngine(kind, Math.random).frames;
+  return frames[frames.length - 1].grid;
+}
+
+/** A win of ten bets or more gets a banner that counts the money up. Smaller wins are shown plainly. */
+const BIG_WIN = 10;
+
+function BigWin({ amount, bet, still, onDone }: { amount: number; bet: number; still: boolean; onDone: () => void }) {
+  const [shown, setShown] = useState(still ? amount : 0);
+  useEffect(() => {
+    if (still) return;
+    const start = performance.now();
+    let frame = 0;
+    const tick = (now: number) => {
+      const p = Math.min(1, (now - start) / 1600);
+      setShown(Math.round(amount * (1 - (1 - p) ** 3)));
+      if (p < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [amount, still]);
+  useEffect(() => {
+    const id = window.setTimeout(onDone, 4500);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const times = amount / bet;
+  return (
+    <button className={`bigwin${times >= 200 ? ' giant' : times >= 50 ? ' mega' : ''}`} onClick={onDone}>
+      <span className="bigwin-title">{t(times >= 200 ? 'Jättivoitto' : times >= 50 ? 'Megavoitto' : 'Iso voitto')}</span>
+      <strong className="bigwin-amount">{money(shown)}</strong>
+      <span className="bigwin-times">{Math.floor(times)} × {t('panos')}</span>
+    </button>
+  );
+}
+
+/** The rules of each newer game type, in Finnish as the translation key. */
+const ENGINE_RULES: Record<EngineKind, string> = {
+  lines: '',
+  cluster: 'Viisi tai useampi sama kuva vierekkäin on ryhmä, joka voittaa. Voittaneet kuvat katoavat ja uusia putoaa tilalle, joten samalla pyöräytyksellä voi voittaa monta kertaa. Kun yksi pyöräytys on poistanut {0} kuvaa, lataus purkautuu kerran: yksi kuvalaji poistetaan ruudukosta ja putoaminen jatkuu. Taulukko näyttää voiton ryhmän koon mukaan.',
+  scatter: 'Kuvan paikalla ei ole väliä: {0} tai useampi samaa kuvaa missä tahansa voittaa. Voittaneet kuvat katoavat ja uusia putoaa tilalle. Kerroin nousee yhdellä jokaisesta putoamisesta: ensimmäinen voitto ×1, seuraava ×2, sitten ×3 ja niin edelleen.',
+  ways: 'Voittolinjoja ei ole. Sama kuva kolmella, neljällä tai viidellä vierekkäisellä kelalla vasemmalta alkaen voittaa, olipa se millä rivillä tahansa, ja jokainen eri tapa maksetaan erikseen. Tähti korvaa minkä tahansa kuvan keloilla 2–5. Taulukko näyttää yhden tavan voiton.',
+  classic: 'Kolme kelaa ja viisi linjaa: kolme vaakariviä ja kaksi lävistäjää. Kolme samaa kuvaa linjalla voittaa, ja tähti korvaa minkä tahansa kuvan. Neljäs kela näyttää kertoimen ×1, ×2, ×3 tai ×5, jolla pyöräytyksen voitot kerrotaan.',
+};
+
 const pct = (x: number) => (x * 100).toFixed(2).replace('.', ',');
 const bets = (n: number) => String(Number(n.toFixed(1))).replace('.', ',');
 
@@ -46,7 +101,11 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
   const def = bonusFor(theme.id)!;
   const holdWin = def.type === 'holdwin';
   const [bet, setBet] = useState(BETS[0]);
-  const [grid, setGrid] = useState(() => spinReels(Math.random));
+  const kind = engineOf(theme.id);
+  const shape = GRID[kind];
+  const [grid, setGrid] = useState(() => idleGrid(kind));
+  const [cascade, setCascade] = useState<Cascade | null>(null);
+  const [celebrate, setCelebrate] = useState<{ amount: number; bet: number } | null>(null);
   const [marks, setMarks] = useState(NO_MARKS);
   const [spins, setSpins] = useState(0);
   const [spinning, setSpinning] = useState(false);
@@ -111,8 +170,69 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
     }
   };
 
+  /** Sound and banner for a finished win. A win smaller than the bet is a net loss, so it gets no fanfare. */
+  const cheer = (amount: number, stake: number) => {
+    if (amount >= stake * BIG_WIN) {
+      sound('bigwin');
+      setCelebrate({ amount, bet: stake });
+    } else if (amount >= stake) sound('win');
+    else if (amount > 0) sound('step');
+  };
+
+  /** A spin of the cluster, scatter, ways or classic game. The pictures are stepped through by the effect below. */
+  const spinEngine = () => {
+    const data = playEngine(kind, Math.random);
+    const count = drawTokens(Math.random).filter(Boolean).length;
+    const cells = shape.cols * shape.rows;
+    const tokens: number[] = [];
+    while (tokens.length < Math.min(count, cells)) {
+      const cell = Math.floor(Math.random() * cells);
+      if (!tokens.includes(cell)) tokens.push(cell);
+    }
+    pending.current = { stake: bet, payout: Math.round((data.total * bet) / 100) };
+    setCascade({ data, at: 0, lit: false, bet, tokens, count });
+    setSpins((n) => n + 1);
+    setSpinning(true);
+    setResult(null);
+    setCelebrate(null);
+    sound('spin');
+  };
+
+  useEffect(() => {
+    if (!cascade || !spinning) return;
+    const frame = cascade.data.frames[cascade.at];
+    if (!cascade.lit) {
+      // The reels roll, or the new symbols fall in; then the wins of this picture light up.
+      const id = window.setTimeout(
+        () => {
+          if (frame.burst) sound('bonus');
+          else if (frame.pay > 0) sound(frame.pay >= 1000 ? 'big' : 'good');
+          setCascade({ ...cascade, lit: true });
+        },
+        cascade.at === 0 ? SPIN_MS : still ? 150 : 450,
+      );
+      return () => window.clearTimeout(id);
+    }
+    if (cascade.at === cascade.data.frames.length - 1) {
+      const total = pending.current?.payout ?? 0;
+      setSpinning(false);
+      setResult({ wins: [], total });
+      if (cascade.count >= TOKEN_TRIGGER) return startBonus(cascade.bet, total);
+      if (total >= cascade.bet * BIG_WIN) setCelebrate({ amount: total, bet: cascade.bet });
+      else if (total >= cascade.bet && cascade.data.frames.length === 1) sound('win');
+      else if (cascade.count > 0 && total === 0) sound('token');
+      settle();
+      return;
+    }
+    const id = window.setTimeout(() => setCascade({ ...cascade, at: cascade.at + 1, lit: false }), still ? 300 : 850);
+    return () => window.clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cascade, spinning]);
+
   const spin = () => {
     if (spinning || live || bet > profile.balance) return;
+    if (kind !== 'lines') return spinEngine();
+    setCelebrate(null);
     const next = spinReels(Math.random);
     const outcome = evaluateSlots(next, bet / PAYLINES.length);
     const nextMarks = holdWin ? drawCoins(Math.random) : drawTokens(Math.random);
@@ -129,7 +249,7 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
       setSpinning(false);
       setResult(outcome);
       if (triggered) return startBonus(bet, outcome.total, cells);
-      if (outcome.total > 0) sound(outcome.total >= bet * 10 ? 'bigwin' : 'win');
+      if (outcome.total > 0) cheer(outcome.total, bet);
       else if (cells.length > 0) holdWin ? coin('coin') : sound('token');
       settle();
     }, SPIN_MS);
@@ -139,6 +259,7 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
   const buy = () => {
     if (spinning || live || cost > profile.balance) return;
     setResult(null);
+    setCelebrate(null);
     startBonus(cost, 0);
   };
 
@@ -170,6 +291,8 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
       sound(view.type === 'gamble' && view.prize === 0 ? 'bad' : big ? 'bigwin' : 'collect');
     }
     setLive(next);
+    const paid = pending.current?.payout ?? 0;
+    if (paid >= view.bet * BIG_WIN) setCelebrate({ amount: paid, bet: view.bet });
     settle();
   };
 
@@ -232,7 +355,13 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
 
   const winning = new Set<string>();
   for (const w of result?.wins ?? []) for (let reel = 0; reel < w.count; reel++) winning.add(`${reel}-${PAYLINES[w.line][reel]}`);
-  const markCount = marks.filter(Boolean).length;
+  const markCount = kind === 'lines' ? marks.filter(Boolean).length : (cascade?.count ?? 0);
+  // What the newer game types show right now.
+  const frame = cascade ? cascade.data.frames[cascade.at] : null;
+  const lit = !!cascade?.lit;
+  const upTo = cascade ? cascade.data.frames.slice(0, cascade.at + (lit ? 1 : 0)) : [];
+  const running = cascade ? Math.round((upTo.reduce((sum, f) => sum + f.pay, 0) * cascade.bet) / 100) : 0;
+  const charge = Math.min(CLUSTER_CHARGE, upTo.reduce((sum, f) => sum + (f.burst ? 0 : f.win.length), 0));
 
   // What the bonus has collected so far, in play money.
   let collected = 0;
@@ -262,9 +391,9 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
     line = `${note ? `${note} ` : ''}${t('Bonuspeli maksoi {0}', money(collected))}`;
   }
   if (!live) {
-    if (spinning) line = t('Pyörii…');
+    if (spinning) line = running > 0 ? `${t('Koossa')} ${money(running)}` : t('Pyörii…');
     else if (result) {
-      line = result.total > 0 ? t('Voitit {0} ({1} linjaa)', money(result.total), result.wins.length) : t('Ei voittoa tällä kertaa');
+      line = result.total === 0 ? t('Ei voittoa tällä kertaa') : kind === 'lines' ? t('Voitit {0} ({1} linjaa)', money(result.total), result.wins.length) : t('Voitit {0}', money(result.total));
       if (markCount > 0) line += ` · ${holdWin ? t('{0} kolikkoa. Kuusi käynnistää bonuspelin.', markCount) : markCount === 1 ? t('Yksi bonusmerkki. Kolme käynnistää bonuspelin.') : t('{0} bonusmerkkiä. Kolme käynnistää bonuspelin.', markCount)}`;
     } else line = t('Valitse panos ja pyöräytä');
   }
@@ -276,7 +405,61 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
   );
 
   let stage: ReactNode;
-  if (!live) {
+  if (!live && kind !== 'lines') {
+    const shown = frame ? frame.grid : grid;
+    const wins = new Set(lit && frame ? frame.win : []);
+    const rolling = spinning && !!cascade && cascade.at === 0 && !lit;
+    const mult = kind === 'classic' ? (lit && cascade ? cascade.data.reelMult : undefined) : lit && frame && frame.pay > 0 ? frame.mult : 1;
+    stage = (
+      <>
+        <div className="hw-bar">
+          {kind === 'cluster' && (
+            <>
+              <span className="hw-title">{t('Lataus')}</span>
+              <span className={`charge${charge >= CLUSTER_CHARGE ? ' full' : ''}`}>
+                <span className="charge-track" aria-hidden="true">
+                  <i style={{ width: `${(charge / CLUSTER_CHARGE) * 100}%` }} />
+                </span>
+                {charge}/{CLUSTER_CHARGE}
+              </span>
+            </>
+          )}
+          {kind === 'scatter' && (
+            <>
+              <span className="hw-title">{t('Kerroin')}</span>
+              <strong className="fs-mult">×{mult}</strong>
+            </>
+          )}
+          {kind === 'classic' && (
+            <>
+              <span className="hw-title">{t('Kerroinkela')}</span>
+              <strong className="fs-mult">{mult ? `×${mult}` : '×?'}</strong>
+            </>
+          )}
+          {kind === 'ways' && <span className="hw-title">{t('243 voittotapaa')}</span>}
+        </div>
+        <div
+          className={`reels k-${kind}${rolling ? ' spinning' : ''}${cascade && cascade.at > 0 && !lit ? ' dropping' : ''}`}
+          role="img"
+          aria-label={rolling ? t('Kelat pyörivät') : t('Kelat')}
+        >
+          {shown.map((col, c) => (
+            <div key={`${spins}-${cascade?.at ?? 0}-${c}`} className="reel" style={{ ['--i' as string]: c }}>
+              {col.map((symbol, r) => (
+                <span
+                  key={r}
+                  className={`cell${wins.has(`${c}-${r}`) ? (frame?.burst ? ' burst' : ' win') : ''}${cascade && cascade.at === 0 && cascade.tokens.includes(c * shape.rows + r) ? ' has-token' : ''}`}
+                  data-token={def.token}
+                >
+                  {theme.symbols[symbol]}
+                </span>
+              ))}
+            </div>
+          ))}
+        </div>
+      </>
+    );
+  } else if (!live) {
     stage = (
       <div className={spinning ? 'reels spinning' : 'reels'} role="img" aria-label={spinning ? t('Kelat pyörivät') : holdWin ? t('Kelat ja {0} kultakolikkoa', markCount) : t('Kelat')}>
         {grid.map((reel, r) => (
@@ -435,6 +618,7 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
             </ul>
           )}
           {stage}
+          {celebrate && <BigWin amount={celebrate.amount} bet={celebrate.bet} still={still} onDone={() => setCelebrate(null)} />}
           {live && (
             <p className="hw-total">
               {t('Koossa')} <strong>{money(collected)}</strong>
@@ -509,36 +693,68 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
                 buyCost(def),
               )}
             </p>
-            <p className="note">{t('Palautus: peruspeli {0} %, bonus {1} %, yhteensä {2} %.', pct(slotRtp()), pct(average * chance), pct(slotRtp() + average * chance))}</p>
+            <p className="note">{t('Palautus: peruspeli {0} %, bonus {1} %, yhteensä {2} %.', pct(engineRtp(kind)), pct(average * chance), pct(engineRtp(kind) + average * chance))}</p>
           </>
         )}
       </details>
-      <details className="panel paytable">
-        <summary>{t('Voittotaulukko')}</summary>
-        <p className="note">
-          {t('Yhdeksän voittolinjaa, linjapanos {0}. Voitto maksetaan vasemmalta alkaen kolmesta, neljästä tai viidestä samasta kuvasta. {1} korvaa minkä tahansa kuvan.', money(bet / PAYLINES.length), theme.symbols[0])}
-        </p>
-        <table>
-          <thead>
-            <tr>
-              <th scope="col">{t('Kuva')}</th>
-              <th scope="col">3</th>
-              <th scope="col">4</th>
-              <th scope="col">5</th>
-            </tr>
-          </thead>
-          <tbody>
-            {SLOT_PAYS.map((symbolPays, s) => (
-              <tr key={s}>
-                <th scope="row">{theme.symbols[s]}</th>
-                {symbolPays.map((p, i) => (
-                  <td key={i}>{money(Math.floor((p * bet) / PAYLINES.length))}</td>
-                ))}
+      {kind === 'lines' ? (
+        <details className="panel paytable">
+          <summary>{t('Voittotaulukko')}</summary>
+          <p className="note">
+            {t('Yhdeksän voittolinjaa, linjapanos {0}. Voitto maksetaan vasemmalta alkaen kolmesta, neljästä tai viidestä samasta kuvasta. {1} korvaa minkä tahansa kuvan.', money(bet / PAYLINES.length), theme.symbols[0])}
+          </p>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{t('Kuva')}</th>
+                <th scope="col">3</th>
+                <th scope="col">4</th>
+                <th scope="col">5</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
-      </details>
+            </thead>
+            <tbody>
+              {SLOT_PAYS.map((symbolPays, s) => (
+                <tr key={s}>
+                  <th scope="row">{theme.symbols[s]}</th>
+                  {symbolPays.map((p, i) => (
+                    <td key={i}>{money(Math.floor((p * bet) / PAYLINES.length))}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      ) : (
+        <details className="panel paytable">
+          <summary>{t('Voittotaulukko')}</summary>
+          <p className="note">{t(ENGINE_RULES[kind], kind === 'cluster' ? CLUSTER_CHARGE : SCATTER_COUNTS[0])}</p>
+          <div className="paytable-scroll">
+            <table className={kind === 'cluster' ? 'tight' : undefined}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('Kuva')}</th>
+                  {(kind === 'cluster' ? CLUSTER_SIZES.map((n, i) => (i >= 5 ? `${n}+` : String(n))) : kind === 'scatter' ? SCATTER_COUNTS.map((n, i) => (i === 2 ? `${n}+` : `${n}–${n + 1}`)) : kind === 'ways' ? ['3', '4', '5'] : ['3']).map((head) => (
+                    <th key={head} scope="col">{head}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {(kind === 'cluster' ? CLUSTER_PAYS : kind === 'scatter' ? SCATTER_PAYS : kind === 'ways' ? WAYS_PAYS : CLASSIC_PAYS.map((p) => [p])).map((row, s) =>
+                  row.length === 0 ? null : (
+                    <tr key={s}>
+                      <th scope="row">{theme.symbols[s]}</th>
+                      {row.map((p, i) => (
+                        <td key={i}>{kind === 'cluster' ? shortNumber(Math.round((p * bet) / 100)) : money(Math.round((p * bet) / 100))}</td>
+                      ))}
+                    </tr>
+                  ),
+                )}
+              </tbody>
+            </table>
+          </div>
+          <p className="note">{t('Peruspelin palautus on {0} %.', pct(engineRtp(kind)))}</p>
+        </details>
+      )}
     </div>
   );
 }
