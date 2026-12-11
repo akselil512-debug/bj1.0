@@ -2,7 +2,9 @@
 // The tones use the pitches the product owner asked for (432, 528, 963 Hz and their "solfeggio" neighbours).
 // The spinning ball is filtered noise, so it sounds like a real ball; its bands are multiples of 432 Hz.
 
-export type SoundName = 'click' | 'spin' | 'win' | 'lose';
+export type SoundName = 'click' | 'spin' | 'win' | 'lose' | SlotSound;
+/** Sounds of the slot bonus game. They are free of the roulette pitch rule: a coin has to ring high. */
+export type SlotSound = 'coin' | 'empty' | 'respin' | 'bonus' | 'jackpot' | 'collect';
 
 export interface Tone {
   at: number; // seconds from the start of the effect
@@ -48,7 +50,37 @@ export function tones(name: SoundName, durationMs = 4600): Tone[] {
       return [432, 528, 639, 963].map((hz, i): Tone => ({ at: i * 0.13, hz, dur: i === 3 ? 0.9 : 0.3, gain: 0.16, type: 'sine' }));
     case 'lose':
       return [432, 396, 285, 174].map((hz, i): Tone => ({ at: i * 0.18, hz, dur: i === 3 ? 0.7 : 0.3, gain: 0.12, type: 'sine' }));
+    case 'coin':
+      return coinClink(0);
+    case 'empty':
+      return [{ at: 0, hz: 140, dur: 0.16, gain: 0.2, type: 'sine' }];
+    case 'respin':
+      return [{ at: 0, hz: 420, hzEnd: 1600, dur: 0.32, gain: 0.14, type: 'sine', noise: true, q: 1.5 }];
+    case 'bonus':
+      // A rising fanfare with coins raining on top of it.
+      return [
+        ...[523, 659, 784, 1047, 1319].map((hz, i): Tone => ({ at: i * 0.11, hz, dur: i === 4 ? 0.8 : 0.22, gain: 0.15, type: 'triangle' })),
+        ...[0.55, 0.7, 0.82, 0.98, 1.1, 1.26].flatMap((at) => coinClink(at)),
+      ];
+    case 'jackpot':
+      return [
+        ...[523, 659, 784, 1047, 784, 1047, 1319, 1568].map((hz, i): Tone => ({ at: i * 0.1, hz, dur: i === 7 ? 1.2 : 0.2, gain: 0.16, type: 'triangle' })),
+        ...[1047, 1319, 1568].map((hz): Tone => ({ at: 0.8, hz, dur: 1.3, gain: 0.08, type: 'sine' })),
+        ...Array.from({ length: 12 }, (_, i) => coinClink(0.85 + i * 0.09)).flat(),
+      ];
+    case 'collect':
+      return Array.from({ length: 9 }, (_, i) => coinClink(i * 0.075, 1 + i * 0.03)).flat();
   }
+}
+
+/** One coin landing: a short bright ring made of three high partials and a tiny metallic tick. */
+function coinClink(at: number, pitch = 1): Tone[] {
+  return [
+    { at, hz: 2637 * pitch, dur: 0.22, gain: 0.13, type: 'sine' },
+    { at, hz: 3951 * pitch, dur: 0.16, gain: 0.07, type: 'sine' },
+    { at: at + 0.045, hz: 3136 * pitch, dur: 0.2, gain: 0.09, type: 'sine' },
+    { at, hz: 6500, dur: 0.02, gain: 0.25, type: 'sine', noise: true, q: 5 },
+  ];
 }
 
 let ctx: AudioContext | undefined;

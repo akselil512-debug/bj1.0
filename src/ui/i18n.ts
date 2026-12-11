@@ -39,6 +39,15 @@ export function money(n: number): string {
   }
 }
 
+/** A short number for tight places such as a coin: 4 500 becomes 4,5 t. in Finnish and 4.5K in English. */
+export function shortNumber(n: number): string {
+  try {
+    return new Intl.NumberFormat(lang === 'no' ? 'nb' : lang, { notation: 'compact', maximumFractionDigits: 1 }).format(n);
+  } catch {
+    return String(n);
+  }
+}
+
 // Rows are [Finnish, English, Swedish, Estonian, Norwegian].
 const ROWS: string[][] = [
   ['Aula', 'Lobby', 'Lobby', 'Fuajee', 'Lobby'],
@@ -149,6 +158,26 @@ const ROWS: string[][] = [
   ['Panos per pyöräytys', 'Bet per spin', 'Insats per snurr', 'Panus keerutuse kohta', 'Innsats per spinn'],
   ['Pyöräytä kelat', 'Spin the reels', 'Snurra hjulen', 'Keeruta rulle', 'Spinn hjulene'],
   ['Voittotaulukko', 'Paytable', 'Vinsttabell', 'Võidutabel', 'Gevinsttabell'],
+  // Hold & Win bonus
+  ['Slotti, 9 linjaa ja Hold & Win -bonus', 'Slot, 9 lines and Hold & Win bonus', 'Slot, 9 linjer och Hold & Win-bonus', 'Slot, 9 liini ja Hold & Win boonus', 'Slot, 9 linjer og Hold & Win-bonus'],
+  ['Kelat ja {0} kultakolikkoa', 'Reels and {0} gold coins', 'Hjul och {0} guldmynt', 'Rullid ja {0} kuldmünti', 'Hjul og {0} gullmynter'],
+  ['Bonuspelin ruudukko, {0} kolikkoa', 'Bonus grid, {0} coins', 'Bonusrutnät, {0} mynt', 'Boonusruudustik, {0} münti', 'Bonusrutenett, {0} mynter'],
+  ['Pyöräytyksiä jäljellä', 'Respins left', 'Snurr kvar', 'Keerutusi jäänud', 'Spinn igjen'],
+  ['Koossa', 'Collected', 'Samlat', 'Kogutud', 'Samlet'],
+  ['{0} kolikkoa. Kuusi käynnistää bonuspelin.', '{0} coins. Six start the bonus game.', '{0} mynt. Sex startar bonusspelet.', '{0} münti. Kuus käivitab boonusmängu.', '{0} mynter. Seks starter bonusspillet.'],
+  ['Bonuspeli! {0} kolikkoa lukittu.', 'Bonus game! {0} coins locked.', 'Bonusspel! {0} mynt låsta.', 'Boonusmäng! {0} münti lukustatud.', 'Bonusspill! {0} mynter låst.'],
+  ['Uusi kolikko! Pyöräytykset palasivat kolmeen.', 'New coin! Respins are back to three.', 'Nytt mynt! Du har tre snurr igen.', 'Uus münt! Keerutusi on jälle kolm.', 'Ny mynt! Du har tre spinn igjen.'],
+  ['Ei kolikkoa. Pyöräytyksiä jäljellä {0}.', 'No coin. {0} respins left.', 'Inget mynt. {0} snurr kvar.', 'Münti ei tulnud. Keerutusi jäänud {0}.', 'Ingen mynt. {0} spinn igjen.'],
+  ['Bonuspeli maksoi {0}', 'The bonus game paid {0}', 'Bonusspelet gav {0}', 'Boonusmäng maksis {0}', 'Bonusspillet ga {0}'],
+  ['Täysi ruudukko! Kaikki kolikot tuplattiin.', 'Full grid! Every coin was doubled.', 'Fullt rutnät! Alla mynt dubblades.', 'Täis ruudustik! Kõik mündid kahekordistati.', 'Fullt rutenett! Alle mynter ble doblet.'],
+  ['Ohita', 'Skip', 'Hoppa över', 'Jäta vahele', 'Hopp over'],
+  ['Jatka peliä', 'Continue', 'Fortsätt spela', 'Jätka mängu', 'Fortsett å spille'],
+  ['Osta bonuspeli · {0}', 'Buy the bonus · {0}', 'Köp bonusspelet · {0}', 'Osta boonusmäng · {0}', 'Kjøp bonusspillet · {0}'],
+  ['Hold & Win -bonus', 'Hold & Win bonus', 'Hold & Win-bonus', 'Hold & Win boonus', 'Hold & Win-bonus'],
+  ['Jokaisessa ruudussa voi olla kultakolikko. Kuusi tai useampi kolikkoa samalla pyöräytyksellä käynnistää bonuspelin, keskimäärin kerran {0} pyöräytyksessä. Kolikot lukittuvat ja saat kolme uusintapyöräytystä. Jokainen uusi kolikko palauttaa pyöräytykset kolmeen. Täysi ruudukko tuplaa kaikki kolikot.', 'Every position can carry a gold coin. Six or more coins on one spin start the bonus game, on average once in {0} spins. The coins lock and you get three respins. Every new coin sets the respins back to three. A full grid doubles every coin.', 'Varje ruta kan ha ett guldmynt. Sex eller fler mynt på samma snurr startar bonusspelet, i snitt en gång på {0} snurr. Mynten låses och du får tre nya snurr. Varje nytt mynt ger tre snurr igen. Ett fullt rutnät dubblar alla mynt.', 'Igas ruudus võib olla kuldmünt. Kuus või enam münti ühel keerutusel käivitab boonusmängu, keskmiselt kord {0} keerutuse kohta. Mündid lukustuvad ja saad kolm lisakeerutust. Iga uus münt annab jälle kolm keerutust. Täis ruudustik kahekordistab kõik mündid.', 'Hver rute kan ha en gullmynt. Seks eller flere mynter på samme spinn starter bonusspillet, i snitt én gang per {0} spinn. Myntene låses og du får tre nye spinn. Hver ny mynt gir tre spinn igjen. Et fullt rutenett dobler alle mynter.'],
+  ['Kolikon arvo on 0,2–5 × panos tai jackpot. Grand-kolikko maksaa 1 000 000 × panoksen, ja sellainen osuu keskimäärin kerran {0} miljoonassa pyöräytyksessä. Bonuspelin voi myös ostaa hintaan {1} × panos; ostettu peli alkaa kuudella kolikolla.', 'A coin is worth 0.2–5 × the bet or a jackpot. The Grand coin pays 1,000,000 × the bet and lands on average once in {0} million spins. You can also buy the bonus game for {1} × the bet; a bought game starts with six coins.', 'Ett mynt är värt 0,2–5 × insatsen eller en jackpott. Grand-myntet ger 1 000 000 × insatsen och kommer i snitt en gång på {0} miljoner snurr. Du kan också köpa bonusspelet för {1} × insatsen; ett köpt spel börjar med sex mynt.', 'Mündi väärtus on 0,2–5 × panus või jackpot. Grand-münt maksab 1 000 000 × panuse ja tuleb keskmiselt kord {0} miljoni keerutuse kohta. Boonusmängu saab ka osta hinnaga {1} × panus; ostetud mäng algab kuue mündiga.', 'En mynt er verdt 0,2–5 × innsatsen eller en jackpot. Grand-mynten gir 1 000 000 × innsatsen og kommer i snitt én gang per {0} millioner spinn. Du kan også kjøpe bonusspillet for {1} × innsatsen; et kjøpt spill starter med seks mynter.'],
+  ['Palautus: peruspeli {0} %, bonus {1} %, yhteensä {2} %. Ostetun bonuksen palautus on {3} %.', 'Return: base game {0}%, bonus {1}%, total {2}%. A bought bonus returns {3}%.', 'Återbetalning: grundspel {0} %, bonus {1} %, totalt {2} %. Ett köpt bonusspel ger {3} %.', 'Tagasimakse: põhimäng {0} %, boonus {1} %, kokku {2} %. Ostetud boonuse tagasimakse on {3} %.', 'Tilbakebetaling: grunnspill {0} %, bonus {1} %, totalt {2} %. Et kjøpt bonusspill gir {3} %.'],
+  ['Äänitehosteet', 'Sound effects', 'Ljudeffekter', 'Heliefektid', 'Lydeffekter'],
   ['Yhdeksän voittolinjaa, linjapanos {0}. Voitto maksetaan vasemmalta alkaen kolmesta, neljästä tai viidestä samasta kuvasta. {1} korvaa minkä tahansa kuvan.', 'Nine paylines, line bet {0}. A win pays from the left for three, four or five of the same symbol. {1} stands in for any symbol.', 'Nio vinstlinjer, linjeinsats {0}. Vinst betalas från vänster för tre, fyra eller fem likadana symboler. {1} ersätter vilken symbol som helst.', 'Üheksa võiduliini, liinipanus {0}. Võit makstakse vasakult kolme, nelja või viie sama sümboli eest. {1} asendab mis tahes sümbolit.', 'Ni vinnerlinjer, linjeinnsats {0}. Gevinst betales fra venstre for tre, fire eller fem like symboler. {1} erstatter hvilket som helst symbol.'],
   ['Kuva', 'Symbol', 'Symbol', 'Sümbol', 'Symbol'],
   // Quick games

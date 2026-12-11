@@ -209,3 +209,44 @@ button.balance:hover, button.balance[aria-expanded='true'] {
 .currency-option.active { border-color: var(--emerald); background: oklch(0.8 0.19 158 / 0.16); }
 .currency-sign { color: var(--emerald); }
 .currency-code { color: var(--gold); opacity: 1; }
+
+/* Hold & Win bonus (Kultakuume) */
+.jackpots { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.jackpot { display: flex; flex-direction: column; align-items: center; padding: 3px 2px 4px; border-radius: 8px; border: 1px solid oklch(0.88 0.12 90 / 0.7); background: linear-gradient(180deg, oklch(0.22 0.05 var(--hue)), oklch(0.1 0.02 var(--hue))); line-height: 1.15; min-width: 0; }
+.jackpot-name { font-size: 0.56rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: oklch(0.9 0.1 90); }
+.jackpot-value { font: 800 0.82rem/1.2 var(--display); color: oklch(0.97 0.03 90); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.jackpot.grand { border-color: oklch(0.8 0.19 158); box-shadow: 0 0 10px oklch(0.8 0.19 158 / 0.35); }
+.jackpot.grand .jackpot-name, .jackpot.grand .jackpot-value { color: oklch(0.86 0.17 158); }
+.jackpot.major { border-color: oklch(0.72 0.2 25); }
+.jackpot.major .jackpot-name { color: oklch(0.82 0.14 25); }
+.cabinet .cell.has-coin { position: relative; }
+.cabinet .cell.has-coin::after {
+  content: ''; position: absolute; right: 3px; bottom: 3px; width: 34%; aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, oklch(0.97 0.09 95), oklch(0.82 0.15 85) 55%, oklch(0.55 0.12 70));
+  border: 1.5px solid oklch(0.45 0.1 65); box-shadow: 0 2px 4px oklch(0 0 0 / 0.5); animation: coin-drop 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; animation-delay: 1.1s;
+}
+.hw-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 4px; color: oklch(0.92 0.1 90); }
+.hw-title { font: 800 1rem/1 var(--display); letter-spacing: 0.14em; animation: hw-flash 0.9s ease-in-out infinite alternate; }
+.hw-respins { display: flex; align-items: center; gap: 8px; font-size: 0.8rem; }
+.hw-pips { display: inline-flex; gap: 5px; }
+.hw-pips i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid oklch(0.88 0.12 90); background: oklch(0.15 0.03 var(--hue)); transition: background 0.2s, box-shadow 0.2s; }
+.hw-pips i.on { background: oklch(0.86 0.15 88); box-shadow: 0 0 8px oklch(0.86 0.15 88); }
+.cabinet .reels.hw-grid { background: oklch(0.45 0.09 75); }
+.cabinet .cell.hw-empty { background: radial-gradient(circle at 50% 40%, oklch(0.24 0.06 var(--hue)), oklch(0.1 0.03 var(--hue))); box-shadow: inset 0 0 14px oklch(0 0 0 / 0.7); }
+.cabinet .cell.hw-coin { background: radial-gradient(circle at 50% 40%, oklch(0.3 0.08 var(--hue)), oklch(0.12 0.03 var(--hue))); }
+.hw-disc {
+  width: 88%; aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 50%; line-height: 1.05;
+  background: radial-gradient(circle at 34% 28%, oklch(0.98 0.08 96), oklch(0.84 0.15 86) 50%, oklch(0.6 0.13 72) 85%, oklch(0.45 0.1 65));
+  border: 2px solid oklch(0.4 0.09 62); box-shadow: inset 0 0 0 2px oklch(0.95 0.1 92 / 0.6), 0 3px 6px oklch(0 0 0 / 0.55); color: oklch(0.2 0.05 60);
+}
+.hw-amount { font: 800 clamp(0.72rem, 3.6vw, 1.05rem)/1.05 var(--display); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hw-jackpot { font: 800 clamp(0.42rem, 2vw, 0.6rem)/1 var(--display); letter-spacing: 0.08em; text-transform: uppercase; }
+.hw-coin.fresh .hw-disc { animation: coin-drop 0.5s cubic-bezier(0.3, 1.5, 0.5, 1) both, coin-glow 0.9s ease-out 0.4s both; }
+.hw-coin.mini .hw-disc, .hw-coin.minor .hw-disc { background: radial-gradient(circle at 34% 28%, oklch(0.98 0.03 250), oklch(0.85 0.04 250) 50%, oklch(0.6 0.04 250) 85%, oklch(0.42 0.04 250)); border-color: oklch(0.35 0.03 250); color: oklch(0.2 0.03 250); }
+.hw-coin.major .hw-disc { background: radial-gradient(circle at 34% 28%, oklch(0.9 0.1 25), oklch(0.62 0.21 25) 55%, oklch(0.4 0.16 25)); border-color: oklch(0.3 0.12 25); color: oklch(0.99 0.01 90); }
+.hw-coin.grand .hw-disc { background: radial-gradient(circle at 34% 28%, oklch(0.97 0.08 165), oklch(0.78 0.18 158) 55%, oklch(0.45 0.13 158)); border-color: oklch(0.3 0.09 158); color: oklch(0.14 0.04 158); box-shadow: 0 0 16px oklch(0.8 0.19 158); }
+.hw-total { margin: 4px 0 0; text-align: center; color: oklch(0.92 0.1 90); font-size: 0.95rem; }
+.hw-total strong { font: 800 1.25rem/1 var(--display); color: oklch(0.86 0.17 158); margin-left: 6px; font-variant-numeric: tabular-nums; }
+@keyframes coin-drop { from { transform: translateY(-140%) scale(0.6); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes coin-glow { from { box-shadow: 0 0 0 0 oklch(0.95 0.12 92 / 0.9), 0 3px 6px oklch(0 0 0 / 0.55); } to { box-shadow: 0 0 0 16px oklch(0.95 0.12 92 / 0), 0 3px 6px oklch(0 0 0 / 0.55); } }
+@keyframes hw-flash { from { text-shadow: 0 0 2px oklch(0.9 0.12 90 / 0.4); } to { text-shadow: 0 0 14px oklch(0.9 0.14 90); } }

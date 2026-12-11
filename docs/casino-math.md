@@ -27,3 +27,40 @@ Changing the currency converts the play-money balance, the wallet figures (highe
 - The starting balance and the free refill are worth 100 000 USD; the "Miljonääri" achievement needs a balance worth 1 000 000 USD.
 - The currency cannot be changed while a round is in play (blackjack hand, roulette or slot spin, mines, plinko, crash, daily wheel).
 - The ECB publishes the rates for information only and discourages using them for transactions. Here they only scale play money.
+
+## Hold & Win bonus (Kultakuume slot)
+
+Only the Kultakuume slot has this bonus. The other 19 slots still share the base maths above. Rules are in `src/game/holdwin.ts`; every figure below is computed exactly by `holdWinMath()` and asserted in `tests/holdwin.test.ts`.
+
+Rules:
+
+- On a normal spin each of the 15 positions carries a gold coin with probability 0.105, independently of the symbols. Coins do not change the line wins.
+- Six or more coins on one spin start the bonus. The coins lock and each shows a prize.
+- The player gets 3 respins. On a respin every empty position lands a coin with probability 0.06. Any new coin sets the respins back to 3.
+- The bonus ends when the respins run out or all 15 positions are full. A full grid doubles every prize.
+- The bonus can be bought for 16 bets. A bought bonus starts with exactly six coins.
+
+Coin prizes (multiples of the bet, weights out of 10 000 000):
+
+| Prize | Weight | Name |
+|---|---|---|
+| 0.2 x | 3 000 000 | |
+| 0.5 x | 3 000 000 | |
+| 1 x | 2 200 000 | |
+| 2 x | 1 000 000 | |
+| 5 x | 550 000 | |
+| 10 x | 200 000 | Mini |
+| 50 x | 45 000 | Minor |
+| 500 x | 4 999 | Major |
+| 1 000 000 x | 1 | Grand |
+
+Computed figures:
+
+- Average prize of one coin: 1.67995 bets.
+- Chance that a spin starts the bonus: 0.28922 %, one spin in 345.8 (binomial, 15 positions, 6 or more).
+- Average prize of a triggered bonus: 15.165 bets. The final coin count comes from an exact recursion over (coins on the grid, respins left).
+- The bonus adds 4.386 % to the return. Base game 94.69 % + bonus 4.39 % = 99.07 % in total.
+- A Grand coin (1 000 000 x) lands on average once in 386 million spins.
+- A bought bonus is worth 15.018 bets on average and costs 16, so it returns 93.86 %. About one bought bonus in 216 fills the grid.
+
+A spin or a bonus is decided when it starts and paid when its animation ends. If the player leaves the slot in the middle, it is paid at once, so leaving cannot undo a result.

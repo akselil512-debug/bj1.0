@@ -265,3 +265,38 @@ test('language and currency can be changed', async ({ page }) => {
   }
   await expect(page.getByRole('button', { name: 'Aula', exact: true })).toBeVisible();
 });
+
+test('the gold rush slot has a hold and win bonus that can be bought', async ({ page }) => {
+  await enter(page);
+  await page.getByRole('button', { name: 'Aula', exact: true }).click();
+  await page.getByLabel('Hae peliä').fill('Kultakuume');
+  await page.locator('.g-open').first().click();
+  await expect(page.getByRole('heading', { name: 'Kultakuume' })).toBeVisible();
+  await expect(page.locator('.jackpot')).toHaveCount(4);
+  expect(await axeViolations(page)).toEqual([]);
+  // Buying costs 16 bets (16 x 90 = 1 440) and starts with six locked coins.
+  await page.getByRole('button', { name: /Osta bonuspeli/ }).click();
+  await expect(page.locator('.hw-coin')).toHaveCount(6);
+  await expect(page.locator('.result-line')).toContainText('Bonuspeli! 6 kolikkoa lukittu.');
+  expect(await axeViolations(page)).toEqual([]);
+  // The currency is locked while the bonus runs.
+  await page.locator('button.balance').click();
+  await expect(page.getByRole('group', { name: 'Valuutta' }).getByRole('button', { name: /EUR/ })).toBeDisabled();
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Ohita' }).click();
+  await expect(page.locator('.result-line')).toContainText('Bonuspeli maksoi');
+  const coins = await page.locator('.hw-coin').count();
+  expect(coins).toBeGreaterThanOrEqual(6);
+  // The balance changed by exactly the prize minus the price.
+  const digits = async (selector: string) => Number((await page.locator(selector).innerText()).replace(/\D/g, ''));
+  const prize = await digits('.hw-total strong');
+  expect(prize).toBeGreaterThanOrEqual(6 * 18);
+  expect(await digits('.balance-value')).toBe(100_000 - 1_440 + prize);
+  expect(await axeViolations(page)).toEqual([]);
+  await page.getByRole('button', { name: 'Jatka peliä' }).click();
+  await expect(page.getByRole('button', { name: 'Pyöräytä kelat' })).toBeEnabled();
+  // A normal spin still works and pays through the same path.
+  await page.getByRole('button', { name: 'Pyöräytä kelat' }).click();
+  await expect(page.locator('.result-line')).not.toHaveText('Pyörii…', { timeout: 8000 });
+});
+

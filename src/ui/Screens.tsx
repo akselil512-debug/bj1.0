@@ -224,7 +224,7 @@ export function SettingsScreen({ profile, onSave, onLock, onDelete, notify }: Se
         </label>
         <label className="check">
           <input type="checkbox" checked={profile.settings.sound} onChange={(e) => set({ sound: e.target.checked })} />
-          <span>Ruletin äänet</span>
+          <span>Äänitehosteet</span>
         </label>
         <button
           className="btn wide"
