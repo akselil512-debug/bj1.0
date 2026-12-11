@@ -343,3 +343,90 @@ test('the most popular games are a deck of glass cards in depth', async ({ page 
   await expect(page.locator('.dice-board')).toBeVisible();
 });
 
+
+test('every slot has its own bonus game, and each kind can be bought and played', async ({ page }) => {
+  test.setTimeout(120_000);
+  await enter(page);
+  const digits = async (selector: string) => Number((await page.locator(selector).innerText()).replace(/\D/g, ''));
+  const open = async (name: string) => {
+    await page.getByRole('button', { name: 'Aula', exact: true }).click();
+    await page.getByLabel('Hae peliä').fill(name);
+    await page.locator('.g-open').first().click();
+    await expect(page.getByRole('heading', { name })).toBeVisible();
+  };
+  /** Buys the bonus, plays it with `play` and checks that the balance moved by prize minus price. */
+  const buyAndPlay = async (title: string, bets: number, play: () => Promise<void>) => {
+    const before = await digits('.balance-value');
+    await expect(page.getByRole('button', { name: /Osta bonuspeli/ })).toContainText(String(bets * 90).replace(/(\d)(\d{3})$/, '$1'));
+    await page.getByRole('button', { name: /Osta bonuspeli/ }).click();
+    await expect(page.locator('.hw-title')).toHaveText(title);
+    expect(await axeViolations(page)).toEqual([]);
+    await play();
+    await expect(page.locator('.result-line')).toContainText('Bonuspeli maksoi');
+    const prize = await digits('.hw-total strong');
+    expect(await digits('.balance-value')).toBe(before - bets * 90 + prize);
+    expect(await axeViolations(page)).toEqual([]);
+    await page.getByRole('button', { name: 'Jatka peliä' }).click();
+    await expect(page.getByRole('button', { name: 'Pyöräytä kelat' })).toBeEnabled();
+    return prize;
+  };
+
+  // Free spins: six spins with an expanding special symbol.
+  await open('Faaraon aarre');
+  await expect(page.locator('summary').first()).toHaveText('Bonuspeli: Kirjan kierrokset');
+  expect(await axeViolations(page)).toEqual([]);
+  await buyAndPlay('Kirjan kierrokset', 12, async () => {
+    await expect(page.locator('.fs-special')).toBeVisible();
+    await page.getByRole('button', { name: 'Ohita' }).click();
+    await expect(page.locator('.hw-respins')).toContainText('6/6');
+  });
+
+  // A board the player taps: ten treasures and three skulls, and the first skull ends the game.
+  await open('Merirosvojen lahti');
+  const treasure = await buyAndPlay('Aarrearkut', 16, async () => {
+    await expect(page.locator('button.b-tile')).toHaveCount(13);
+    for (let i = 0; i < 13 && !(await page.getByRole('button', { name: 'Jatka peliä' }).isVisible()); i++) await page.locator('button.b-tile').first().click();
+    await expect(page.locator('.b-tile.bad')).toHaveCount(1);
+  });
+  expect(treasure).toBeGreaterThanOrEqual(90);
+
+  // A board that plays by itself: the wheel lands on one multiplier.
+  await open('Suuri sirkus');
+  const wheel = await buyAndPlay('Onnenpyörä', 14, async () => {
+    await expect(page.locator('.b-tile')).toHaveCount(12);
+    await expect(page.getByRole('button', { name: 'Jatka peliä' })).toBeVisible({ timeout: 15_000 });
+    await expect(page.locator('.b-tile.active')).toHaveCount(1);
+  });
+  expect(wheel).toBeGreaterThanOrEqual(3 * 90);
+
+  // Five candies fall into nine jars, so a jar is usually hit more than once. The game must still end by itself.
+  await open('Karkkimaa');
+  const candy = await buyAndPlay('Karkkisade', 13, async () => {
+    await expect(page.locator('.b-tile')).toHaveCount(9);
+    await expect(page.getByRole('button', { name: 'Jatka peliä' })).toBeVisible({ timeout: 20_000 });
+  });
+  expect(candy).toBeGreaterThanOrEqual(5 * 45);
+
+  // The gamble: collecting at once keeps the first prize.
+  await open('Neonyö');
+  const kept = await buyAndPlay('Tuplaa tai kuittaa', 14, async () => {
+    await expect(page.getByRole('button', { name: 'Tuplaa (5 jäljellä)' })).toBeVisible();
+    await page.getByRole('button', { name: /Kuittaa/ }).click();
+  });
+  expect(kept).toBeGreaterThanOrEqual(4 * 90);
+  // Doubling until it ends leaves either nothing or the first prize times 32.
+  const doubled = await buyAndPlay('Tuplaa tai kuittaa', 14, async () => {
+    for (let i = 0; i < 5 && !(await page.getByRole('button', { name: 'Jatka peliä' }).isVisible()); i++) await page.getByRole('button', { name: /Tuplaa/ }).click();
+  });
+  expect(doubled === 0 || doubled >= 4 * 90 * 32).toBe(true);
+
+  // All twenty slots name a different bonus game.
+  const names = new Set<string>();
+  const slots = ['Kultakuume', 'Viikinkien saalis', 'Viidakon kuningas', 'Tähtien takana', 'Hedelmäkori', 'Lohikäärmeen luola', 'Karkkimaa', 'Noidan yö', 'Savannin ilta', 'Jäinen pohjola', 'Atlantis', 'Rock-ilta', 'Ritarien turnajaiset', 'Onnen puutarha', 'Dinojen laakso', 'Samurain tie'];
+  for (const name of slots) {
+    await open(name);
+    names.add(await page.locator('summary').first().innerText());
+    await expect(page.getByRole('button', { name: /Osta bonuspeli/ })).toBeVisible();
+  }
+  expect(names.size).toBe(slots.length);
+});

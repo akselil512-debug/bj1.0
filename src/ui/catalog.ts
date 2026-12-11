@@ -51,7 +51,7 @@ export const SLOT_THEMES: SlotTheme[] = [
   { id: 'sirkus', name: 'Suuri sirkus', hue: 40, symbols: ['🌟', '🎪', '🤹', '🎠', '🎡', '🍿', '🎈', '🎟️'] },
 ];
 
-/** The slot that has the Hold & Win bonus game. */
+/** The slot whose bonus game is Hold & Win. Every other slot has its own bonus, see game/slotbonus.ts. */
 export const BONUS_SLOT = 'kultakuume';
 
 const HOT_SLOTS = ['kultakuume', 'hedelmat', 'neon'];
@@ -69,7 +69,7 @@ export const GAMES: GameInfo[] = [
     (t): GameInfo => ({
       id: `slots:${t.id}`,
       name: t.name,
-      note: t.id === BONUS_SLOT ? 'Slotti, 9 linjaa ja Hold & Win -bonus' : 'Slotti, 9 voittolinjaa',
+      note: t.id === BONUS_SLOT ? 'Slotti, 9 linjaa ja Hold & Win -bonus' : 'Slotti, 9 linjaa ja bonuspeli',
       category: 'slots',
       icon: t.symbols[1],
       hue: t.hue,
