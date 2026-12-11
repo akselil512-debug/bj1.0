@@ -36,7 +36,7 @@ const bets = (n: number) => String(Number(n.toFixed(1))).replace('.', ',');
 
 /** Numbers that fill the placeholders of a bonus's rule text. */
 function ruleArgs(def: BonusDef): (string | number)[] {
-  if (def.type === 'spins') return [def.spins.spins, ...(def.spins.expand ?? []), ...(def.spins.cash ? [bets(def.spins.cash.pay)] : [])];
+  if (def.type === 'spins') return [def.spins.spins, ...(def.spins.expand ?? []), ...(def.spins.cash ? [bets(def.spins.cash.pay)] : []), ...(def.spins.retrigger ? [def.spins.retrigger.add] : [])];
   if (def.type === 'gamble') return [def.gamble.doubles];
   if (def.type === 'board' && def.board.kind === 'match') return def.board.tiles.map((tile) => tile.pay);
   return [];
@@ -246,7 +246,9 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
     else line = t('Ei kolikkoa. Pyöräytyksiä jäljellä {0}.', last.respins);
   } else if (live?.type === 'spins') {
     collected = pays(live.data.spins.slice(0, live.shown).reduce((sum, s) => sum + s.pay, 0), live.bet);
-    line = live.shown === 0 ? t('Bonuspeli alkaa: {0}', t(def.name)) : t('Ilmaiskierros {0}/{1}', live.shown, live.data.spins.length);
+    const now = live.shown > 0 ? live.data.spins[live.shown - 1] : null;
+    line = !now ? t('Bonuspeli alkaa: {0}', t(def.name)) : t('Ilmaiskierros {0}/{1}', live.shown, now.planned);
+    if (now && now.added > 0) line += ` · ${t('+{0} lisäkierrosta!', now.added)}`;
   } else if (live?.type === 'board') {
     collected = pays(live.shown > 0 ? live.data.steps[live.shown - 1].total : 0, live.bet);
     line = live.shown === 0 ? t('Bonuspeli alkaa: {0}', t(def.name)) : t(def.name);
@@ -334,13 +336,14 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
   } else if (live.type === 'spins') {
     const rules: FreeSpinRules = def.type === 'spins' ? def.spins : { spins: 0 };
     const freeSpin = live.shown > 0 ? live.data.spins[live.shown - 1] : null;
+    const planned = freeSpin ? freeSpin.planned : rules.spins;
     const wins = new Set(freeSpin?.winning);
     stage = (
       <>
         <div className="hw-bar">
           <span className="hw-title">{t(def.name)}</span>
           <span className="hw-respins">
-            {freeSpin ? `${live.shown}/${live.data.spins.length}` : `0/${live.data.spins.length}`}
+            {`${live.shown}/${planned}`}
             {freeSpin && freeSpin.mult > 1 && <strong className="fs-mult">×{freeSpin.mult}</strong>}
             {live.data.special >= 0 && <span className="fs-special" aria-label={t('Erikoiskuva')}>{theme.symbols[live.data.special]}</span>}
           </span>
@@ -351,7 +354,7 @@ export function Slots({ profile, theme, onUpdate }: { profile: Profile; theme: S
               {reel.map((symbol, row) =>
                 freeSpin?.expanded.includes(r)
                   ? cell(live.data.special, row, ' win expanded')
-                  : cell(symbol, row, `${wins.has(`${r}-${row}`) ? ' win' : ''}${rules.wildReel === r && freeSpin ? ' wild-reel' : ''}${freeSpin?.cash.includes(r * 3 + row) ? ' has-token' : ''}`),
+                  : cell(symbol, row, `${wins.has(`${r}-${row}`) ? ' win' : ''}${freeSpin?.wildReels.includes(r) ? ' wild-reel' : ''}${freeSpin?.sticky.includes(r * 3 + row) ? ' sticky' : ''}${freeSpin?.cash.includes(r * 3 + row) || freeSpin?.tokens.includes(r * 3 + row) ? ' has-token' : ''}`),
               )}
             </div>
           ))}

@@ -63,7 +63,18 @@ export interface FreeSpinRules {
   expand?: [number, number, number];
   /** Every position can carry a token that pays this many bets at once. */
   cash?: { chance: number; pay: number };
+  /** A wild that lands stays in its place for the rest of the bonus. */
+  sticky?: boolean;
+  /** A wild anywhere on a reel grows to cover the whole reel. */
+  expandWilds?: boolean;
+  /** A full wild reel starts on the last reel and walks one reel to the left on every spin. */
+  walking?: boolean;
+  /** Bonus tokens also land during the free spins: `need` or more on one spin add `add` spins. */
+  retrigger?: { need: number; add: number };
 }
+
+/** A bonus never runs longer than this many free spins, however often it retriggers. */
+export const SPIN_CAP = 40;
 
 export interface FreeSpin {
   grid: number[][];
@@ -74,8 +85,58 @@ export interface FreeSpin {
   expanded: number[];
   /** Positions with a cash token, as reel * 3 + row. */
   cash: number[];
+  /** Reels that are all wild on this spin (fixed, walking or expanded wild reels). */
+  wildReels: number[];
+  /** Positions with a wild that stays from an earlier spin, as reel * 3 + row. */
+  sticky: number[];
+  /** Positions with a bonus token, as reel * 3 + row, when the bonus can retrigger. */
+  tokens: number[];
+  /** Free spins this spin added. */
+  added: number;
+  /** Number of free spins in the bonus as known after this spin. */
+  planned: number;
   /** Prize of this spin in bets. */
   pay: number;
+}
+
+/** What is different on one free spin: a wild reel, and the chance that a position is wild. */
+interface SpinState { wildReel?: number; wildProb?: number }
+
+const WILD_SHARE = SLOT_WEIGHTS[0] / SLOT_WEIGHTS.reduce((a, b) => a + b, 0);
+
+/** State of free spin number `i` (1 = first). */
+function spinState(rules: FreeSpinRules, i: number): SpinState {
+  return {
+    wildReel: rules.walking ? SLOT_REELS - i : rules.wildReel,
+    // A sticky wild is there if any of the spins so far drew one; an expanding wild covers a reel if any of its rows drew one.
+    wildProb: rules.sticky ? 1 - (1 - WILD_SHARE) ** i : rules.expandWilds ? 1 - (1 - WILD_SHARE) ** SLOT_ROWS : undefined,
+  };
+}
+
+/** Chance that one free spin adds spins. */
+export function retriggerChance(rules: FreeSpinRules): number {
+  if (!rules.retrigger) return 0;
+  let p = 0;
+  for (let k = rules.retrigger.need; k <= TOKEN_CELLS; k++) p += binomial(TOKEN_CELLS, k, TOKEN_CHANCE);
+  return p;
+}
+
+/** Exact expected number of free spins played, with retriggers and the cap. */
+export function expectedSpins(rules: FreeSpinRules): number {
+  if (!rules.retrigger) return rules.spins;
+  const p = retriggerChance(rules);
+  const add = rules.retrigger.add;
+  const memo = new Map<number, number>();
+  const from = (played: number, left: number): number => {
+    if (left === 0 || played === SPIN_CAP) return 0;
+    const key = played * 1000 + left;
+    const known = memo.get(key);
+    if (known !== undefined) return known;
+    const value = 1 + (1 - p) * from(played + 1, left - 1) + p * from(played + 1, left - 1 + add);
+    memo.set(key, value);
+    return value;
+  };
+  return from(0, rules.spins);
 }
 
 const weightsOf = (rules: FreeSpinRules) => SLOT_WEIGHTS.slice(0, rules.keep ?? SLOT_WEIGHTS.length);
@@ -97,8 +158,13 @@ export function linePay(symbols: number[], rules: FreeSpinRules): { pay: number;
 }
 
 /** Exact expected pay of one line in line bets, which is also the return of one free spin in bets. */
-export function lineReturn(rules: FreeSpinRules): number {
-  const weights = weightsOf(rules);
+export function lineReturn(rules: FreeSpinRules, state: SpinState = { wildReel: rules.wildReel }): number {
+  let weights = weightsOf(rules);
+  if (state.wildProb !== undefined) {
+    // The position is wild with the given chance; otherwise the other symbols keep their proportions.
+    const others = weights.reduce((a, b) => a + b, 0) - weights[0];
+    weights = weights.map((w, s) => (s === 0 ? state.wildProb! : ((1 - state.wildProb!) * w) / others));
+  }
   const total = weights.reduce((a, b) => a + b, 0);
   let expected = 0;
   const line = [0, 0, 0, 0, 0];
@@ -107,7 +173,7 @@ export function lineReturn(rules: FreeSpinRules): number {
       expected += p * linePay(line, rules).pay;
       return;
     }
-    if (reel === rules.wildReel) {
+    if (reel === state.wildReel) {
       line[reel] = 0;
       walk(reel + 1, p);
       return;
@@ -133,13 +199,18 @@ function expandReturn(pays: [number, number, number]): number {
 }
 
 export function freeSpinsAverage(rules: FreeSpinRules): number {
-  const perSpin = lineReturn(rules);
-  let multSum = 0;
-  for (let i = 1; i <= rules.spins; i++) multSum += rules.growing ? i : (rules.mult ?? 1);
   let extra = 0;
   if (rules.expand) extra += expandReturn(rules.expand);
   if (rules.cash) extra += TOKEN_CELLS * rules.cash.chance * rules.cash.pay;
-  return perSpin * multSum + extra * rules.spins;
+  const spinValue = (i: number) => lineReturn(rules, spinState(rules, i)) * (rules.growing ? i : (rules.mult ?? 1)) + extra;
+  if (rules.retrigger) {
+    // With retriggers every spin must be worth the same, so the average is the value of one spin times the expected number of spins.
+    if (rules.sticky || rules.growing || rules.walking) throw new Error('retrigger needs spins of equal value');
+    return spinValue(1) * expectedSpins(rules);
+  }
+  let sum = 0;
+  for (let i = 1; i <= rules.spins; i++) sum += spinValue(i);
+  return sum;
 }
 
 export function playFreeSpins(rng: Rng, rules: FreeSpinRules): { special: number; spins: FreeSpin[]; total: number } {
@@ -153,11 +224,29 @@ export function playFreeSpins(rng: Rng, rules: FreeSpinRules): { special: number
     }
     return weights.length - 1;
   };
+  if (rules.walking && rules.spins > SLOT_REELS) throw new Error('a walking wild reel has at most one spin per reel');
   const special = rules.expand ? 1 + Math.floor(rng() * (SLOT_WEIGHTS.length - 1)) : -1;
   const spins: FreeSpin[] = [];
+  const stuck = new Set<number>();
   let total = 0;
-  for (let i = 1; i <= rules.spins; i++) {
-    const grid = Array.from({ length: SLOT_REELS }, (_, reel) => Array.from({ length: SLOT_ROWS }, () => (reel === rules.wildReel ? 0 : draw())));
+  let left = rules.spins;
+  let planned = rules.spins;
+  for (let i = 1; left > 0 && i <= SPIN_CAP; i++) {
+    left--;
+    const wildReel = spinState(rules, i).wildReel;
+    const sticky = [...stuck];
+    const grid = Array.from({ length: SLOT_REELS }, (_, reel) =>
+      Array.from({ length: SLOT_ROWS }, (_, row) => (reel === wildReel || stuck.has(reel * SLOT_ROWS + row) ? 0 : draw())),
+    );
+    const wildReels = wildReel !== undefined && wildReel >= 0 ? [wildReel] : [];
+    if (rules.expandWilds) {
+      grid.forEach((reel, r) => {
+        if (!reel.includes(0)) return;
+        reel.fill(0);
+        wildReels.push(r);
+      });
+    }
+    if (rules.sticky) grid.forEach((reel, r) => reel.forEach((symbol, row) => symbol === 0 && stuck.add(r * SLOT_ROWS + row)));
     const mult = rules.growing ? i : (rules.mult ?? 1);
     const winning = new Set<string>();
     let linePays = 0;
@@ -175,7 +264,17 @@ export function playFreeSpins(rng: Rng, rules: FreeSpinRules): { special: number
       for (let cell = 0; cell < TOKEN_CELLS; cell++) if (rng() < rules.cash.chance) cash.push(cell);
       pay += cash.length * rules.cash.pay;
     }
-    spins.push({ grid, winning: [...winning], mult, expanded: expanded.length >= 3 ? expanded : [], cash, pay });
+    const tokens: number[] = [];
+    let added = 0;
+    if (rules.retrigger) {
+      for (let cell = 0; cell < TOKEN_CELLS; cell++) if (rng() < TOKEN_CHANCE) tokens.push(cell);
+      if (tokens.length >= rules.retrigger.need) {
+        left += rules.retrigger.add;
+        added = Math.min(rules.retrigger.add, SPIN_CAP - planned);
+        planned += added;
+      }
+    }
+    spins.push({ grid, winning: [...winning], mult, expanded: expanded.length >= 3 ? expanded : [], cash, wildReels, sticky, tokens, added, planned, pay });
     total += pay;
   }
   return { special, spins, total };
@@ -452,8 +551,8 @@ export const BONUSES: BonusDef[] = [
   { slot: 'kultakuume', name: 'Hold & Win', rules: '', token: '🪙', type: 'holdwin' },
   {
     slot: 'faarao', name: 'Kirjan kierrokset', token: '📜', type: 'spins',
-    rules: '{0} ilmaiskierrosta. Yksi kuva valitaan erikoiskuvaksi. Kun se osuu kolmelle, neljälle tai viidelle kelalle, se laajenee ja maksaa {1}, {2} tai {3} × panos.',
-    spins: { spins: 6, expand: [1, 4, 20] },
+    rules: '{0} ilmaiskierrosta. Yksi kuva valitaan erikoiskuvaksi. Kun se osuu kolmelle, neljälle tai viidelle kelalle, se laajenee ja maksaa {1}, {2} tai {3} × panos. Kaksi bonusmerkkiä samalla kierroksella antaa {4} lisäkierrosta.',
+    spins: { spins: 5, expand: [1, 4, 20], retrigger: { need: 2, add: 3 } },
   },
   {
     slot: 'viikingit', name: 'Ryöstöretki', token: '🛡️', type: 'board',
@@ -462,8 +561,8 @@ export const BONUSES: BonusDef[] = [
   },
   {
     slot: 'viidakko', name: 'Leijonan kierrokset', token: '🦁', type: 'spins',
-    rules: '{0} ilmaiskierrosta. Keskimmäinen kela on kokonaan villi jokaisella kierroksella.',
-    spins: { spins: 2, wildReel: 2 },
+    rules: '{0} ilmaiskierrosta. Kokonaan villi kela aloittaa viimeiseltä kelalta ja kävelee joka kierroksella yhden kelan vasemmalle.',
+    spins: { spins: 4, walking: true },
   },
   {
     slot: 'avaruus', name: 'Raketin nousu', token: '🚀', type: 'board',
@@ -472,8 +571,8 @@ export const BONUSES: BonusDef[] = [
   },
   {
     slot: 'hedelmat', name: 'Hedelmäkierrokset', token: '🍒', type: 'spins',
-    rules: '{0} ilmaiskierrosta. Kaikki voitot kerrotaan kahdella.',
-    spins: { spins: 6, mult: 2 },
+    rules: '{0} ilmaiskierrosta. Kaikki voitot kerrotaan kahdella. Kaksi bonusmerkkiä samalla kierroksella antaa {1} lisäkierrosta.',
+    spins: { spins: 5, mult: 2, retrigger: { need: 2, add: 3 } },
   },
   {
     slot: 'merirosvot', name: 'Aarrearkut', token: '🗝️', type: 'board', taps: true,
@@ -501,14 +600,14 @@ export const BONUSES: BonusDef[] = [
     board: { kind: 'trail', tiles: [1, 0.5, 2, 1, 0.5, 4, 1, 2, 0.5, 6, 1, 2, 0.5, 10, 1, 3], finish: 3 },
   },
   {
-    slot: 'pohjola', name: 'Revontulet', token: '❄️', type: 'spins',
-    rules: '{0} ilmaiskierrosta. Voittolinjat maksavat molempiin suuntiin, vasemmalta ja oikealta.',
-    spins: { spins: 6, bothWays: true },
+    slot: 'pohjola', name: 'Jäätyvät villit', token: '❄️', type: 'spins',
+    rules: '{0} ilmaiskierrosta. Jokainen keloille osuva villi kuva jäätyy paikalleen ja pysyy siinä bonuksen loppuun asti.',
+    spins: { spins: 6, sticky: true },
   },
   {
     slot: 'atlantis', name: 'Kolmikärjen kierrokset', token: '🔱', type: 'spins',
-    rules: '{0} ilmaiskierrosta. Jokainen voitto, jossa on villi kuva, maksetaan kaksinkertaisena.',
-    spins: { spins: 8, wildDouble: true },
+    rules: '{0} ilmaiskierrosta. Jokainen villi kuva laajenee koko kelan korkuiseksi.',
+    spins: { spins: 6, expandWilds: true },
   },
   {
     slot: 'rock', name: 'Levylautanen', token: '🎸', type: 'board',
@@ -527,8 +626,8 @@ export const BONUSES: BonusDef[] = [
   },
   {
     slot: 'puutarha', name: 'Kukkaloisto', token: '🍀', type: 'spins',
-    rules: '{0} ilmaiskierrosta, joilla keloilla on vain kuusi arvokkainta kuvaa.',
-    spins: { spins: 3, keep: 6 },
+    rules: '{0} ilmaiskierrosta, joilla keloilla on vain kuusi arvokkainta kuvaa. Kaksi bonusmerkkiä samalla kierroksella antaa {1} lisäkierrosta.',
+    spins: { spins: 3, keep: 6, retrigger: { need: 2, add: 2 } },
   },
   {
     slot: 'dino', name: 'Dinon munat', token: '🥚', type: 'board', taps: true,
@@ -537,8 +636,8 @@ export const BONUSES: BonusDef[] = [
   },
   {
     slot: 'samurai', name: 'Kirsikankukat', token: '🌸', type: 'spins',
-    rules: '{0} ilmaiskierrosta. Jokainen keloille osuva kirsikankukka maksaa heti {1} × panos.',
-    spins: { spins: 6, cash: { chance: 0.12, pay: 0.5 } },
+    rules: '{0} ilmaiskierrosta. Jokainen keloille osuva kirsikankukka maksaa heti {1} × panos, ja voittolinjat maksavat molempiin suuntiin.',
+    spins: { spins: 5, cash: { chance: 0.12, pay: 0.5 }, bothWays: true },
   },
   {
     slot: 'sirkus', name: 'Onnenpyörä', token: '🎪', type: 'board',
@@ -565,10 +664,11 @@ export function bonusMax(def: BonusDef): number {
   if (def.type === 'gamble') return Math.max(...def.gamble.prizes.map(([p]) => p)) * 2 ** def.gamble.doubles;
   if (def.type === 'spins') {
     const s = def.spins;
+    const count = s.retrigger ? SPIN_CAP : s.spins;
     let mults = 0;
-    for (let i = 1; i <= s.spins; i++) mults += s.growing ? i : (s.mult ?? 1);
+    for (let i = 1; i <= count; i++) mults += s.growing ? i : (s.mult ?? 1);
     const top = SLOT_PAYS[0][2] * (s.wildDouble ? 2 : 1);
-    return top * mults + s.spins * ((s.expand ? s.expand[2] : 0) + (s.cash ? TOKEN_CELLS * s.cash.pay : 0));
+    return top * mults + count * ((s.expand ? s.expand[2] : 0) + (s.cash ? TOKEN_CELLS * s.cash.pay : 0));
   }
   if (def.type !== 'board') return NaN;
   const r = def.board;

@@ -78,31 +78,40 @@ How a bonus starts:
 
 The four kinds:
 
-- Free spins: the reels spin again without a stake, with one extra rule per slot (expanding special symbol, wild middle reel, fixed or growing multiplier, lines paying both ways, wild wins doubled, only the six best symbols, cash tokens).
+- Free spins: the reels spin again without a stake, with a different feature per slot. Changed on 2026-12-11 (evening) at the product owner's request for sticky wilds, wild reels, expanding rounds and retriggers:
+  - Faaraon aarre: 5 spins, expanding special symbol, retrigger (2 tokens on a free spin add 3 spins).
+  - Viidakon kuningas: 4 spins, a full wild reel that walks from reel 5 one reel to the left per spin.
+  - Hedelmäkori: 5 spins, all wins x2, retrigger (2 tokens add 3 spins).
+  - Lohikäärmeen luola: 5 spins, multiplier grows x1 to x5.
+  - Jäinen pohjola: 6 spins, sticky wilds (a wild stays in place until the bonus ends).
+  - Atlantis: 6 spins, every wild expands to cover its reel.
+  - Onnen puutarha: 3 spins with only the six best symbols, retrigger (2 tokens add 2 spins).
+  - Samurain tie: 5 spins, cash blossoms (each pays 0.5 bets) and lines pay both ways.
+  - How these are exact: positions are independent, so a sticky wild is present on spin i with chance 1 - (1 - 2/90)^i and an expanded reel is wild with chance 1 - (1 - 2/90)^3; the line return is enumerated with those chances. A retrigger happens on a free spin with chance 7.639 % (2 or more of 15 tokens at 0.0308); the expected number of spins is computed by `expectedSpins()` with a cap of 40 spins (5 spins with +3 become 6.487 on average). Retriggers are only used where every spin is worth the same.
 - Auto board: a short game that plays by itself (duel, multiplier ladder, drop into jars, dice trail, wheel, two-ring wheel).
 - Pick board: the player taps face-down tiles. The outcome is drawn when the bonus starts and is dealt in tapping order, so the choice of tile does not change the prize or its odds.
 - Gamble: a drawn prize that can be doubled at exactly 50 % up to five times, or collected. Doubling does not change the average.
 
 | Slot | Bonus | Kind | Average prize (bets) | Buy price (bets) | Return of a bought bonus | Prize cap (bets) | Slot return with bonus |
 |---|---|---|---|---|---|---|---|
-| Faaraon aarre | Kirjan kierrokset | free spins | 10.472 | 12 | 87.27 % | 24,120 | 105.23 % |
+| Faaraon aarre | Kirjan kierrokset | free spins | 11.321 | 13 | 87.09 % | 160,800 | 106.09 % |
 | Viikinkien saalis | Ryöstöretki | auto board | 12.721 | 14 | 90.87 % | 62 | 107.50 % |
-| Viidakon kuningas | Leijonan kierrokset | free spins | 11.137 | 12 | 92.81 % | 8,000 | 105.90 % |
+| Viidakon kuningas | Leijonan kierrokset | free spins | 15.196 | 17 | 89.39 % | 16,000 | 109.99 % |
 | Tähtien takana | Raketin nousu | auto board | 12.474 | 14 | 89.10 % | 1,000 | 107.25 % |
-| Hedelmäkori | Hedelmäkierrokset | free spins | 11.363 | 13 | 87.41 % | 48,000 | 106.13 % |
+| Hedelmäkori | Hedelmäkierrokset | free spins | 12.284 | 14 | 87.75 % | 320,000 | 107.06 % |
 | Merirosvojen lahti | Aarrearkut | pick board | 14.462 | 16 | 90.38 % | 56 | 109.25 % |
 | Lohikäärmeen luola | Lohikäärmeen tuli | free spins | 14.204 | 16 | 88.77 % | 60,000 | 108.99 % |
 | Karkkimaa | Karkkisade | auto board | 11.621 | 13 | 89.39 % | 200 | 106.39 % |
 | Noidan yö | Noidan pata | pick board | 15.969 | 18 | 88.72 % | 200 | 110.77 % |
 | Savannin ilta | Savannin polku | auto board | 13.241 | 15 | 88.27 % | 39 | 108.02 % |
-| Jäinen pohjola | Revontulet | free spins | 10.152 | 11 | 92.29 % | 24,000 | 104.91 % |
-| Atlantis | Kolmikärjen kierrokset | free spins | 10.536 | 12 | 87.80 % | 64,000 | 105.30 % |
+| Jäinen pohjola | Jäätyvät villit | free spins | 14.628 | 16 | 91.42 % | 24,000 | 109.42 % |
+| Atlantis | Kolmikärjen kierrokset | free spins | 11.394 | 13 | 87.64 % | 24,000 | 106.16 % |
 | Rock-ilta | Levylautanen | auto board | 14.438 | 16 | 90.23 % | 300 | 109.23 % |
 | Ritarien turnajaiset | Turnajaiset | auto board | 14.060 | 16 | 87.87 % | 150 | 108.85 % |
 | Neonyö | Tuplaa tai kuittaa | gamble | 12.800 | 14 | 91.43 % | 3,200 | 107.58 % |
-| Onnen puutarha | Kukkaloisto | free spins | 12.607 | 14 | 90.05 % | 12,000 | 107.38 % |
+| Onnen puutarha | Kukkaloisto | free spins | 14.880 | 16 | 93.00 % | 160,000 | 109.67 % |
 | Dinojen laakso | Dinon munat | pick board | 12.917 | 14 | 92.26 % | 36 | 107.70 % |
-| Samurain tie | Kirsikankukat | free spins | 11.081 | 12 | 92.35 % | 24,045 | 105.85 % |
+| Samurain tie | Kirsikankukat | free spins | 12.960 | 14 | 92.57 % | 20,038 | 107.74 % |
 | Suuri sirkus | Onnenpyörä | auto board | 12.500 | 14 | 89.29 % | 60 | 107.28 % |
 
 Notes:

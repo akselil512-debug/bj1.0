@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { slotRtp } from '../src/game/casino';
 import {
-  bonusAverage, bonusFor, bonusMax, BONUSES, buyCost, drawGamblePrize, drawTokens, freeSpinsAverage, lineReturn, playBoard, playFreeSpins,
+  bonusAverage, bonusFor, bonusMax, BONUSES, buyCost, drawGamblePrize, drawTokens, expectedSpins, freeSpinsAverage, lineReturn, playBoard, playFreeSpins, retriggerChance, SPIN_CAP,
   TOKEN_TRIGGER, triggerChance,
 } from '../src/game/slotbonus';
 import { SLOT_THEMES } from '../src/ui/catalog';
@@ -19,9 +19,9 @@ function seeded(seed: number) {
 
 /** The exact averages recorded in docs/casino-math.md, in bets. */
 const AVERAGES: Record<string, number> = {
-  faarao: 10.472, viikingit: 12.721, viidakko: 11.137, avaruus: 12.474, hedelmat: 11.363, merirosvot: 14.462, lohikaarme: 14.204,
-  karkki: 11.621, noita: 15.969, safari: 13.241, pohjola: 10.152, atlantis: 10.536, rock: 14.438, ritarit: 14.06, neon: 12.8,
-  puutarha: 12.607, dino: 12.917, samurai: 11.081, sirkus: 12.5,
+  faarao: 11.321, viikingit: 12.721, viidakko: 15.196, avaruus: 12.474, hedelmat: 12.284, merirosvot: 14.462, lohikaarme: 14.204,
+  karkki: 11.621, noita: 15.969, safari: 13.241, pohjola: 14.628, atlantis: 11.394, rock: 14.438, ritarit: 14.06, neon: 12.8,
+  puutarha: 14.88, dino: 12.917, samurai: 12.96, sirkus: 12.5,
 };
 
 describe('slot bonus games', () => {
@@ -86,9 +86,26 @@ describe('slot bonus games', () => {
         const round = playFreeSpins(rng, b.spins);
         sum += round.total;
         if (i < 50) {
-          expect(round.spins.length, b.slot).toBe(b.spins.spins);
+          if (b.spins.retrigger) {
+            // Retriggers add spins: the bonus is at least as long as it started and never longer than the cap.
+            expect(round.spins.length, b.slot).toBeGreaterThanOrEqual(b.spins.spins);
+            expect(round.spins.length, b.slot).toBeLessThanOrEqual(SPIN_CAP);
+            expect(round.spins.length, b.slot).toBe(b.spins.spins + round.spins.reduce((a, s) => a + s.added, 0));
+            for (const s of round.spins) expect(s.added, b.slot).toBe(s.tokens.length >= b.spins.retrigger.need ? b.spins.retrigger.add : 0);
+          } else expect(round.spins.length, b.slot).toBe(b.spins.spins);
+          expect(round.spins[round.spins.length - 1].planned, b.slot).toBe(round.spins.length);
           expect(round.spins.reduce((a, s) => a + s.pay, 0), b.slot).toBeCloseTo(round.total, 9);
-          if (b.spins.wildReel !== undefined) expect(round.spins.every((s) => s.grid[b.spins.wildReel!].every((x) => x === 0))).toBe(true);
+          // A walking wild reel starts on the last reel and moves one reel left on every spin.
+          if (b.spins.walking) round.spins.forEach((s, i) => expect(s.grid[4 - i].every((x) => x === 0), b.slot).toBe(true));
+          // A sticky wild stays where it landed.
+          if (b.spins.sticky) {
+            round.spins.forEach((s, i) => {
+              for (const cell of s.sticky) expect(s.grid[Math.floor(cell / 3)][cell % 3], b.slot).toBe(0);
+              if (i > 0) expect(s.sticky.length, b.slot).toBe(round.spins[i - 1].grid.flat().filter((x) => x === 0).length);
+            });
+          }
+          // An expanding wild covers its whole reel.
+          if (b.spins.expandWilds) for (const s of round.spins) for (const reel of s.grid) expect(reel.includes(0) ? reel.every((x) => x === 0) : true, b.slot).toBe(true);
           if (b.spins.keep) expect(round.spins.every((s) => s.grid.flat().every((x) => x < b.spins.keep!))).toBe(true);
         }
       }
@@ -97,6 +114,29 @@ describe('slot bonus games', () => {
       expect(average / bonusAverage(b), b.slot).toBeGreaterThan(0.9);
       expect(average / bonusAverage(b), b.slot).toBeLessThan(1.1);
     }
+  }, 60_000);
+  it('has free-spin features that differ from slot to slot', () => {
+    const features = BONUSES.flatMap((b) => (b.type === 'spins' ? [Object.keys(b.spins).filter((k) => k !== 'spins').sort().join('+')] : []));
+    expect(features).toHaveLength(8);
+    expect(new Set(features).size).toBe(8);
+    for (const wanted of ['sticky', 'expandWilds', 'walking', 'growing']) expect(features).toContain(wanted);
+    expect(features.filter((f) => f.includes('retrigger')).length).toBe(3);
+  });
+  it('counts the extra spins of a retrigger exactly', () => {
+    const rules = { spins: 5, retrigger: { need: 2, add: 3 } };
+    // Without the cap the expected length would be spins / (1 - chance x added spins); the cap takes almost nothing away.
+    const open = 5 / (1 - retriggerChance(rules) * 3);
+    expect(expectedSpins(rules)).toBeCloseTo(open, 3);
+    expect(expectedSpins(rules)).toBeLessThanOrEqual(open);
+    expect(expectedSpins({ spins: 7 })).toBe(7);
+    const rng = seeded(23);
+    let spins = 0;
+    const plays = 100_000;
+    for (let i = 0; i < plays; i++) spins += playFreeSpins(rng, rules).spins.length;
+    expect(spins / plays / expectedSpins(rules)).toBeGreaterThan(0.99);
+    expect(spins / plays / expectedSpins(rules)).toBeLessThan(1.01);
+    // Sticky wilds, a growing multiplier and a walking reel make spins unequal, so they cannot retrigger.
+    expect(() => freeSpinsAverage({ spins: 5, sticky: true, retrigger: { need: 2, add: 3 } })).toThrow();
   }, 60_000);
   it('keeps the gamble fair whatever the player does', () => {
     const b = bonusFor('neon')!;

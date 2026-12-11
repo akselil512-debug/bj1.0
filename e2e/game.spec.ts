@@ -371,14 +371,31 @@ test('every slot has its own bonus game, and each kind can be bought and played'
     return prize;
   };
 
-  // Free spins: six spins with an expanding special symbol.
+  // Free spins: five spins with an expanding special symbol; bonus tokens can add more.
   await open('Faaraon aarre');
   await expect(page.locator('summary').first()).toHaveText('Bonuspeli: Kirjan kierrokset');
   expect(await axeViolations(page)).toEqual([]);
-  await buyAndPlay('Kirjan kierrokset', 12, async () => {
+  await buyAndPlay('Kirjan kierrokset', 13, async () => {
     await expect(page.locator('.fs-special')).toBeVisible();
     await page.getByRole('button', { name: 'Ohita' }).click();
+    await expect(page.locator('.hw-respins')).toContainText(/(\d+)\/\1/);
+    expect(Number((await page.locator('.hw-respins').innerText()).split('/')[0])).toBeGreaterThanOrEqual(5);
+  });
+
+  // Sticky wilds: a wild that lands stays, so the last spin shows every wild of the bonus.
+  await open('Jäinen pohjola');
+  await buyAndPlay('Jäätyvät villit', 16, async () => {
+    await page.getByRole('button', { name: 'Ohita' }).click();
     await expect(page.locator('.hw-respins')).toContainText('6/6');
+  });
+
+  // A walking wild reel: on the last of four spins it stands on the second reel.
+  await open('Viidakon kuningas');
+  await buyAndPlay('Leijonan kierrokset', 17, async () => {
+    await page.getByRole('button', { name: 'Ohita' }).click();
+    await expect(page.locator('.hw-respins')).toContainText('4/4');
+    await expect(page.locator('.reel').nth(1).locator('.cell.wild-reel')).toHaveCount(3);
+    await expect(page.locator('.cell.wild-reel')).toHaveCount(3);
   });
 
   // A board the player taps: ten treasures and three skulls, and the first skull ends the game.
