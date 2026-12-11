@@ -472,9 +472,9 @@ test('slots come in different game types: cluster, pay-anywhere, ways and classi
       const before = await digits('.balance-value');
       await spinButton.click();
       await expect(page.locator(`.reels.k-${kind} .cell`)).toHaveCount(cells);
-      await expect(page.locator('.result-line')).toContainText(/Voitit|Ei voittoa|Bonuspeli/, { timeout: 30_000 });
+      await expect(page.locator('.result-line')).toContainText(/Voitit|Ei voittoa|Bonuspeli|Napauta/, { timeout: 30_000 });
       const line = await page.locator('.result-line').innerText();
-      if (line.includes('Bonuspeli')) break; // a bonus started by chance; other tests cover bonuses
+      if (/Bonuspeli|Napauta/.test(line)) break; // a bonus started by chance (a pick game asks for a tap); other tests cover bonuses
       const won = line.startsWith('Voitit') ? Number(line.split('·')[0].replace(/\D/g, '')) : 0;
       expect(await digits('.balance-value'), `${name} spin ${i}`).toBe(before - 90 + won);
       await page.getByRole('button', { name: /Iso voitto|Megavoitto|Jättivoitto/ }).click({ timeout: 300 }).catch(() => {});
